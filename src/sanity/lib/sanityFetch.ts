@@ -18,11 +18,15 @@ export async function sanityFetch<QueryResponse>({
   const isDraftMode = (await draftMode()).isEnabled;
 
   if (isDraftMode) {
-    return serverClient.fetch<QueryResponse>(query, params, {
-      stega: true,
-      perspective: "previewDrafts",
-      useCdn: false,
-    });
+    try {
+      return await serverClient.fetch<QueryResponse>(query, params, {
+        stega: true,
+        perspective: "previewDrafts",
+        useCdn: false,
+      });
+    } catch (draftError) {
+      console.warn("[sanityFetch] Draft preview failed, falling back to published content:", draftError);
+    }
   }
 
   return client.fetch<QueryResponse>(query, params, {

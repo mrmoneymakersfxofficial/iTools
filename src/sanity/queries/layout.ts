@@ -83,9 +83,18 @@ export const categoriesQuery = `*[_type == "category" && isActive == true] | ord
   "id": _id
 }`;
 
+export const brandShowcaseMobileQuery = `*[_type == "brandShowcaseItem" && isActive == true] | order(order asc) {
+  _id,
+  name,
+  "slug": coalesce(slug.current, slug),
+  logo { asset-> { url } },
+  logoMobile { asset-> { url } }
+}`;
+
 export const layoutQuery = `{
   "header": ${headerConfigQuery},
   "footer": ${footerConfigQuery},
   "uiConfig": ${uiConfigQuery},
-  "categories": ${categoriesQuery}
+  "categories": ${categoriesQuery},
+  "brandShowcase": ${brandShowcaseMobileQuery}
 }`;

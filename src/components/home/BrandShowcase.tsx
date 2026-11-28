@@ -12,6 +12,7 @@ interface SanityBrand {
   slug: string;
   showInGrid?: boolean;
   logo?: { asset?: { url?: string } };
+  logoMobile?: { asset?: { url?: string } };
   order?: number;
   isActive?: boolean;
 }
@@ -46,6 +47,7 @@ function mergeBrands(sanityBrands: SanityBrand[]): Array<SanityBrand & { localCo
       slug,
       showInGrid: true,
       logo: sanityData?.logo,
+      logoMobile: sanityData?.logoMobile,
       order: BRAND_SHOWCASE_ORDER.indexOf(slug),
       isActive: true,
       localConfig: config,
@@ -80,7 +82,14 @@ export function BrandShowcase({
 }
 
 function renderGrid(
-  brands: Array<{ _id: string; name: string; slug: string; localConfig?: typeof BRAND_CONFIGS[string]; logo?: { asset?: { url?: string } } }>,
+  brands: Array<{
+    _id: string;
+    name: string;
+    slug: string;
+    localConfig?: typeof BRAND_CONFIGS[string];
+    logo?: { asset?: { url?: string } };
+    logoMobile?: { asset?: { url?: string } };
+  }>,
   title?: string,
   subtitle?: string
 ) {
@@ -112,12 +121,13 @@ function renderGrid(
             const slug = (typeof rawSlug === "string" ? rawSlug : (rawSlug?.current || "")).toLowerCase().trim();
             const config = brand.localConfig || BRAND_CONFIGS[slug];
             const hasCustomLogo = !!brand.logo?.asset?.url;
+            const hasMobileLogo = !!brand.logoMobile?.asset?.url;
             const hasLocalImg = !hasCustomLogo && !!config;
             const fallbackExt = config ? config.logoExt : "svg";
             const imgSrc = hasCustomLogo
               ? brand.logo!.asset!.url
               : (hasLocalImg ? `/brands/${slug}.${fallbackExt}` : null);
-            const showImg = !!imgSrc;
+            const showImg = !!imgSrc || hasMobileLogo;
 
             const brandSanityAttr = getSanityAttr(brand._id || "brandShowcaseSettings", "brandShowcaseItem", "logo");
 
@@ -126,26 +136,35 @@ function renderGrid(
                 key={brand._id || slug}
                 href={`/marca/${slug || "#"}`}
                 {...brandSanityAttr}
-                className="group flex items-center justify-center h-[76px] sm:h-[84px] transition-all duration-200 hover:scale-[1.02] hover:shadow-md rounded-lg overflow-hidden"
+                className="group flex items-center justify-center h-[72px] sm:h-[84px] transition-all duration-200 hover:scale-[1.02] hover:shadow-md rounded-lg overflow-hidden"
                 style={config ? { backgroundColor: config.bg } : undefined}
               >
                 {showImg ? (
-                  <img
-                    src={imgSrc}
-                    alt={brand.name}
-                    className="w-full h-full object-cover p-0"
-                    loading="lazy"
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      if (!img.src.endsWith(".svg")) {
-                        img.src = `/brands/${slug}.svg`;
-                      } else {
-                        img.style.display = "none";
-                        const next = img.nextElementSibling as HTMLElement;
-                        if (next) next.style.display = "block";
-                      }
-                    }}
-                  />
+                  <picture className="w-full h-full flex items-center justify-center">
+                    {hasMobileLogo && (
+                      <source media="(max-width: 640px)" srcSet={brand.logoMobile!.asset!.url} />
+                    )}
+                    <img
+                      src={imgSrc || brand.logoMobile!.asset!.url!}
+                      alt={brand.name}
+                      className={`w-full h-full ${
+                        hasMobileLogo
+                          ? "object-contain sm:object-cover"
+                          : "object-contain p-1.5 sm:p-0 sm:object-cover"
+                      }`}
+                      loading="lazy"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (!img.src.endsWith(".svg")) {
+                          img.src = `/brands/${slug}.svg`;
+                        } else {
+                          img.style.display = "none";
+                          const next = img.parentElement?.nextElementSibling as HTMLElement;
+                          if (next) next.style.display = "block";
+                        }
+                      }}
+                    />
+                  </picture>
                 ) : null}
                 <span
                   className={`text-sm font-bold ${

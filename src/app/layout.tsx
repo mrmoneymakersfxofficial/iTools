@@ -132,6 +132,7 @@ export default async function RootLayout({
       ...(layoutData?.uiConfig || {}),
     },
     categories: layoutData?.categories || [],
+    brandShowcase: layoutData?.brandShowcase || [],
   };
 
   return (

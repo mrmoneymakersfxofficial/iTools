@@ -48,7 +48,7 @@ const categoryIcons: Record<string, React.ReactNode> = {
 };
 
 export function BottomNav() {
-  const { uiConfig } = useGlobalSettings();
+  const { uiConfig, brandShowcase } = useGlobalSettings();
   const assistantTitle = uiConfig?.aiAssistantTitle || "Asistente IA";
   const assistantIconUrl = uiConfig?.aiAssistantIconUrl;
   const pathname = usePathname();
@@ -180,31 +180,44 @@ export function BottomNav() {
               </button>
             </div>
 
-            {/* Brand cards grid — Solo las 18 marcas oficiales, sin la barra horizontal superior */}
+            {/* Brand cards grid — Solo las 18 marcas oficiales, usando logoMobile de Sanity si está cargado */}
             <div className="px-3 pb-6 grid grid-cols-2 gap-2 overflow-y-auto max-h-[58vh] no-scrollbar">
-              {brandLinks.map((brand) => (
-                <button
-                  key={`gc-${brand.slug}`}
-                  onClick={() => { setShowBrands(false); router.push(`/marca/${brand.slug}`); }}
-                  className="relative h-[64px] rounded-xl flex items-center justify-center p-3 transition-all active:scale-[0.96] shadow-sm hover:brightness-105 border border-white/10"
-                  style={{ backgroundColor: brand.color }}
-                  title={brand.name}
-                >
-                  <img
-                    src={`/brands/transparent/${brand.slug}.svg`}
-                    alt={brand.name}
-                    className="max-h-[34px] max-w-[85%] w-auto object-contain drop-shadow-sm"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      if (!target.src.includes(".webp")) {
-                        target.src = `/brands/${brand.slug}.webp`;
-                      } else if (!target.src.endsWith(`/${brand.slug}.svg`)) {
-                        target.src = `/brands/${brand.slug}.svg`;
+              {brandLinks.map((brand) => {
+                const sanityBrand = (brandShowcase || []).find(
+                  (sb) => (sb.slug || "").toLowerCase().trim() === brand.slug
+                );
+                const mobileLogoUrl = sanityBrand?.logoMobile?.asset?.url;
+                const desktopLogoUrl = sanityBrand?.logo?.asset?.url;
+                const customImg = mobileLogoUrl || desktopLogoUrl;
+
+                return (
+                  <button
+                    key={`gc-${brand.slug}`}
+                    onClick={() => { setShowBrands(false); router.push(`/marca/${brand.slug}`); }}
+                    className="relative h-[68px] rounded-xl flex items-center justify-center p-2 transition-all active:scale-[0.96] shadow-sm hover:brightness-105 border border-white/10 overflow-hidden"
+                    style={{ backgroundColor: brand.color }}
+                    title={brand.name}
+                  >
+                    <img
+                      src={customImg || `/brands/transparent/${brand.slug}.svg`}
+                      alt={brand.name}
+                      className={
+                        mobileLogoUrl
+                          ? "w-full h-full object-contain"
+                          : "max-h-[36px] max-w-[86%] w-auto object-contain drop-shadow-sm"
                       }
-                    }}
-                  />
-                </button>
-              ))}
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        if (target.src !== `${window.location.origin}/brands/transparent/${brand.slug}.svg`) {
+                          target.src = `/brands/transparent/${brand.slug}.svg`;
+                        } else if (!target.src.includes(".webp")) {
+                          target.src = `/brands/${brand.slug}.webp`;
+                        }
+                      }}
+                    />
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

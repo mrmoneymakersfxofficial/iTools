@@ -69,11 +69,20 @@ export type FooterConfig = {
   secureStoreTitle?: string;
 };
 
+export type BrandShowcaseLayoutItem = {
+  _id?: string;
+  name?: string;
+  slug?: string;
+  logo?: { asset?: { url?: string } };
+  logoMobile?: { asset?: { url?: string } };
+};
+
 export type GlobalSettings = {
   uiConfig: UIConfig;
   headerConfig: HeaderConfig;
   footerConfig: FooterConfig;
   categories: Category[];
+  brandShowcase?: BrandShowcaseLayoutItem[];
 };
 
 const GlobalSettingsContext = createContext<GlobalSettings | null>(null);

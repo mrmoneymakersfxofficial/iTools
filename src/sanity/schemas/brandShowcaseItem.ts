@@ -9,11 +9,18 @@ export default defineType({
     defineField({ name: "slug", title: "Slug", type: "string", validation: (r) => r.required() }),
     defineField({
       name: "logo",
-      title: "Logo / Tarjeta de Marca",
+      title: "Logo / Tarjeta de Marca (Desktop)",
       type: "image",
       options: { hotspot: true },
       validation: (r) => r.required(),
       description: "📐 Resolución recomendada: 240 x 88 px (o 480 x 176 px @2x). Sube el logo o tarjeta ajustada a esta proporción para que llene la tarjeta completa sin márgenes ni bordes.",
+    }),
+    defineField({
+      name: "logoMobile",
+      title: "Imagen para Móvil / Celular (Opcional)",
+      type: "image",
+      options: { hotspot: true },
+      description: "📐 Formato Móvil (ej: 800 x 800 px o 750 x 600 px). Si se sube una imagen aquí, se mostrará en dispositivos móviles evitando que la versión horizontal se distorsione o corte (igual que en Bsale).",
     }),
     defineField({ name: "showInGrid", title: "Mostrar en Grid Principal Móvil", type: "boolean", initialValue: false }),
     defineField({

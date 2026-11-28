@@ -27,9 +27,10 @@ export const brandShowcaseSettingsQuery = `*[_type == "brandShowcaseSettings"][0
   brands[]->{
     _id,
     name,
-    "slug": slug.current,
+    "slug": coalesce(slug.current, slug),
     showInGrid,
-    logo { asset-> { url, metadata { dimensions { width, height } } } }
+    logo { asset-> { url, metadata { dimensions { width, height } } } },
+    logoMobile { asset-> { url, metadata { dimensions { width, height } } } }
   }
 }`;
 
@@ -39,6 +40,7 @@ export const brandShowcaseQuery = `*[_type == "brandShowcaseItem" && isActive ==
   "slug": coalesce(slug.current, slug),
   showInGrid,
   logo { asset-> { url, metadata { dimensions { width, height } } } },
+  logoMobile { asset-> { url, metadata { dimensions { width, height } } } },
   order
 }`;
 
