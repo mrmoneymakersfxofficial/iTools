@@ -4,18 +4,29 @@ import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 
-import { BRAND_SHOWCASE_ORDER, BRAND_CONFIGS, VALID_LOCAL_BRANDS } from "@/lib/constants/brands";
+import {
+  BRAND_SHOWCASE_ORDER,
+  BRAND_CONFIGS,
+  resolveBrandBgColor,
+  type BrandColorEntry,
+} from "@/lib/constants/brands";
 
 interface SanityBrand {
   _id: string;
   name: string;
-  slug: string;
+  slug: string | { current?: string };
   showInGrid?: boolean;
+  bgColor?: string;
   logo?: { asset?: { url?: string } };
   logoMobile?: { asset?: { url?: string } };
   order?: number;
   isActive?: boolean;
 }
+
+type MergedBrand = SanityBrand & {
+  slug: string;
+  localConfig?: typeof BRAND_CONFIGS[string];
+};
 
 function getDisplayName(slug: string): string {
   return slug
@@ -26,13 +37,16 @@ function getDisplayName(slug: string): string {
 
 /**
  * Merge Sanity CMS data with local brand configs.
- * - Local images are PRIMARY (they have exact brand colors)
- * - Sanity data provides ordering, names, and logos for brands NOT in local set
+ * - Sanity brandColors / bgColor controls card background hex color
+ * - Sanity logo / logoMobile overrides local transparent SVG
  */
-function mergeBrands(sanityBrands: SanityBrand[]): Array<SanityBrand & { localConfig?: typeof BRAND_CONFIGS[string] }> {
+function mergeBrands(
+  sanityBrands: SanityBrand[],
+  brandColors?: BrandColorEntry[]
+): MergedBrand[] {
   const sanityBySlug = new Map<string, SanityBrand>();
   for (const b of sanityBrands) {
-    const raw = typeof b.slug === "string" ? b.slug : (b.slug as any)?.current || "";
+    const raw = typeof b.slug === "string" ? b.slug : b.slug?.current || "";
     if (raw) sanityBySlug.set(raw.toLowerCase().trim(), b);
   }
 
@@ -46,6 +60,7 @@ function mergeBrands(sanityBrands: SanityBrand[]): Array<SanityBrand & { localCo
       name: sanityData?.name || getDisplayName(slug),
       slug,
       showInGrid: true,
+      bgColor: resolveBrandBgColor(slug, brandColors, sanityData?.bgColor),
       logo: sanityData?.logo,
       logoMobile: sanityData?.logoMobile,
       order: BRAND_SHOWCASE_ORDER.indexOf(slug),
@@ -55,23 +70,37 @@ function mergeBrands(sanityBrands: SanityBrand[]): Array<SanityBrand & { localCo
   });
 }
 
+type BrandShowcaseInput =
+  | SanityBrand[]
+  | { brands?: SanityBrand[]; brandColors?: BrandColorEntry[] }
+  | null
+  | undefined;
+
 export function BrandShowcase({
   brands,
   title,
   subtitle,
 }: {
-  brands: any;
+  brands: BrandShowcaseInput;
   title?: string;
   subtitle?: string;
 }) {
-  const rawList = Array.isArray(brands) ? brands : (brands?.brands && Array.isArray(brands.brands) ? brands.brands : []);
-  const safeBrands = mergeBrands(rawList);
+  const rawList = Array.isArray(brands)
+    ? brands
+    : brands?.brands && Array.isArray(brands.brands)
+      ? brands.brands
+      : [];
+  const brandColors = !Array.isArray(brands) && Array.isArray(brands?.brandColors)
+    ? brands.brandColors
+    : [];
+  const safeBrands = mergeBrands(rawList, brandColors);
 
   if (safeBrands.length === 0) {
-    const fallback = BRAND_SHOWCASE_ORDER.map((slug) => ({
+    const fallback: MergedBrand[] = BRAND_SHOWCASE_ORDER.map((slug) => ({
       _id: `brand-${slug}`,
       name: getDisplayName(slug),
       slug,
+      bgColor: resolveBrandBgColor(slug, brandColors),
       localConfig: BRAND_CONFIGS[slug],
     }));
     if (fallback.length === 0) return null;
@@ -82,14 +111,7 @@ export function BrandShowcase({
 }
 
 function renderGrid(
-  brands: Array<{
-    _id: string;
-    name: string;
-    slug: string;
-    localConfig?: typeof BRAND_CONFIGS[string];
-    logo?: { asset?: { url?: string } };
-    logoMobile?: { asset?: { url?: string } };
-  }>,
+  brands: MergedBrand[],
   title?: string,
   subtitle?: string
 ) {
@@ -117,16 +139,15 @@ function renderGrid(
 
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1.5 md:gap-2">
           {brands.map((brand) => {
-            const rawSlug: any = brand.slug || brand.name?.toLowerCase() || "";
-            const slug = (typeof rawSlug === "string" ? rawSlug : (rawSlug?.current || "")).toLowerCase().trim();
+            const slug = brand.slug.toLowerCase().trim();
             const config = brand.localConfig || BRAND_CONFIGS[slug];
+            const cardBgColor = brand.bgColor || config?.bg;
             const hasCustomLogo = !!brand.logo?.asset?.url;
             const hasMobileLogo = !!brand.logoMobile?.asset?.url;
             const hasLocalImg = !hasCustomLogo && !!config;
-            const fallbackExt = config ? config.logoExt : "svg";
             const imgSrc = hasCustomLogo
               ? brand.logo!.asset!.url
-              : (hasLocalImg ? `/brands/${slug}.${fallbackExt}` : null);
+              : (hasLocalImg ? `/brands/transparent/${slug}.svg` : null);
             const showImg = !!imgSrc || hasMobileLogo;
 
             const brandSanityAttr = getSanityAttr(brand._id || "brandShowcaseSettings", "brandShowcaseItem", "logo");
@@ -137,7 +158,7 @@ function renderGrid(
                 href={`/marca/${slug || "#"}`}
                 {...brandSanityAttr}
                 className="group flex items-center justify-center h-[72px] sm:h-[84px] transition-all duration-200 hover:scale-[1.02] hover:shadow-md rounded-lg overflow-hidden"
-                style={config ? { backgroundColor: config.bg } : undefined}
+                style={cardBgColor ? { backgroundColor: cardBgColor } : undefined}
               >
                 {showImg ? (
                   <picture className="w-full h-full flex items-center justify-center">

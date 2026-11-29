@@ -22,6 +22,12 @@ export default defineType({
       options: { hotspot: true },
       description: "📐 Formato Móvil (ej: 800 x 800 px o 750 x 600 px). Si se sube una imagen aquí, se mostrará en dispositivos móviles evitando que la versión horizontal se distorsione o corte (igual que en Bsale).",
     }),
+    defineField({
+      name: "bgColor",
+      title: "Código de Color de Fondo (Hex)",
+      type: "string",
+      description: "Código hexadecimal exacto del color de fondo del recuadro de esta marca (ej: #DB0025, #003B70, #FFCC00, #E60026). Si se deja vacío, usa el color predeterminado.",
+    }),
     defineField({ name: "showInGrid", title: "Mostrar en Grid Principal Móvil", type: "boolean", initialValue: false }),
     defineField({
       name: "brandSliders",
@@ -86,5 +92,12 @@ export default defineType({
     defineField({ name: "isActive", title: "Activo", type: "boolean", initialValue: true }),
   ],
   orderings: [{ title: "Orden", name: "orderAsc", by: [{ field: "order", direction: "asc" }] }],
-  preview: { select: { title: "name", media: "logo" }, prepare: ({ title, media }) => ({ title, media }) },
+  preview: {
+    select: { title: "name", subtitle: "bgColor", media: "logo" },
+    prepare: ({ title, subtitle, media }) => ({
+      title,
+      subtitle: subtitle ? `Fondo: ${subtitle}` : undefined,
+      media,
+    }),
+  },
 });

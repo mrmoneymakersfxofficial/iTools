@@ -169,14 +169,14 @@ export function BestSellersWorkshopSection({ products, backgroundBanner }: BestS
 
   return (
     <section
-      className="relative pt-24 sm:pt-28 md:pt-36 pb-8 w-full overflow-hidden group/section bg-neutral-900"
+      className="relative pt-24 sm:pt-28 md:pt-36 pb-8 w-full overflow-hidden group/section"
       id="los-mas-vendidos"
       data-section="Los Más Vendidos"
       data-sanity-doc="product"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* ── Background Workshop Graphic with 3 drills (Clear & Crisp, Image 4) ── */}
+      {/* ── Background Workshop Graphic with 3 drills (100% nítido sin difuminado plomo) ── */}
       <div className="absolute inset-0 z-0" {...bgSanityAttr}>
         <picture className="w-full h-full block">
           {backgroundBanner?.imageMobile?.asset?.url && (
@@ -188,8 +188,6 @@ export function BestSellersWorkshopSection({ products, backgroundBanner }: BestS
             className="w-full h-full object-cover object-top"
           />
         </picture>
-        {/* Subtle bottom fade only to ground the cards */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-6">

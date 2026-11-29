@@ -14,6 +14,7 @@ import type { Product } from "@/types";
 import { formatPrice } from "@/lib/format";
 import { useAiChatStore } from "@/stores/ai-chat-store";
 import { useGlobalSettings } from "@/stores/global-settings-context";
+import { resolveBrandBgColor } from "@/lib/constants/brands";
 
 const brandLinks = [
   { name: "Milwaukee", slug: "milwaukee", color: "#DB001A", textColor: "#FFF" },
@@ -48,7 +49,7 @@ const categoryIcons: Record<string, React.ReactNode> = {
 };
 
 export function BottomNav() {
-  const { uiConfig, brandShowcase } = useGlobalSettings();
+  const { uiConfig, brandShowcase, brandColors } = useGlobalSettings();
   const assistantTitle = uiConfig?.aiAssistantTitle || "Asistente IA";
   const assistantIconUrl = uiConfig?.aiAssistantIconUrl;
   const pathname = usePathname();
@@ -186,6 +187,7 @@ export function BottomNav() {
                 const sanityBrand = (brandShowcase || []).find(
                   (sb) => (sb.slug || "").toLowerCase().trim() === brand.slug
                 );
+                const bgHex = resolveBrandBgColor(brand.slug, brandColors, sanityBrand?.bgColor) || brand.color;
                 const mobileLogoUrl = sanityBrand?.logoMobile?.asset?.url;
                 const desktopLogoUrl = sanityBrand?.logo?.asset?.url;
                 const customImg = mobileLogoUrl || desktopLogoUrl;
@@ -195,7 +197,7 @@ export function BottomNav() {
                     key={`gc-${brand.slug}`}
                     onClick={() => { setShowBrands(false); router.push(`/marca/${brand.slug}`); }}
                     className="relative h-[68px] rounded-xl flex items-center justify-center p-2 transition-all active:scale-[0.96] shadow-sm hover:brightness-105 border border-white/10 overflow-hidden"
-                    style={{ backgroundColor: brand.color }}
+                    style={{ backgroundColor: bgHex }}
                     title={brand.name}
                   >
                     <img

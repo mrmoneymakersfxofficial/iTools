@@ -133,6 +133,7 @@ export default async function RootLayout({
     },
     categories: layoutData?.categories || [],
     brandShowcase: layoutData?.brandShowcase || [],
+    brandColors: layoutData?.brandColors || [],
   };
 
   return (

@@ -87,6 +87,7 @@ export const brandShowcaseMobileQuery = `*[_type == "brandShowcaseItem" && isAct
   _id,
   name,
   "slug": coalesce(slug.current, slug),
+  bgColor,
   logo { asset-> { url } },
   logoMobile { asset-> { url } }
 }`;
@@ -96,5 +97,6 @@ export const layoutQuery = `{
   "footer": ${footerConfigQuery},
   "uiConfig": ${uiConfigQuery},
   "categories": ${categoriesQuery},
-  "brandShowcase": ${brandShowcaseMobileQuery}
+  "brandShowcase": ${brandShowcaseMobileQuery},
+  "brandColors": *[_type == "brandShowcaseSettings"][0].brandColors[] { brandName, brandSlug, bgColor }
 }`;

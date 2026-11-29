@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, ReactNode } from "react";
+import type { BrandColorEntry } from "@/lib/constants/brands";
 import type { Category } from "@/types";
 
 export type UIConfig = {
@@ -73,6 +74,7 @@ export type BrandShowcaseLayoutItem = {
   _id?: string;
   name?: string;
   slug?: string;
+  bgColor?: string;
   logo?: { asset?: { url?: string } };
   logoMobile?: { asset?: { url?: string } };
 };
@@ -83,6 +85,7 @@ export type GlobalSettings = {
   footerConfig: FooterConfig;
   categories: Category[];
   brandShowcase?: BrandShowcaseLayoutItem[];
+  brandColors?: BrandColorEntry[];
 };
 
 const GlobalSettingsContext = createContext<GlobalSettings | null>(null);
@@ -115,6 +118,8 @@ const defaultSettings: GlobalSettings = {
   headerConfig: {},
   footerConfig: {},
   categories: [],
+  brandShowcase: [],
+  brandColors: [],
 };
 
 export function useGlobalSettings() {

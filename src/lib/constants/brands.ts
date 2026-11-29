@@ -47,3 +47,35 @@ export const BRAND_CONFIGS: Record<string, { bg: string; logoExt: string }> = {
   "jet": { bg: "#C8102E", logoExt: "svg" },
   "knaack": { bg: "#8B5A2B", logoExt: "svg" }
 };
+
+export interface BrandColorEntry {
+  brandName?: string;
+  brandSlug?: string;
+  bgColor?: string;
+}
+
+export function normalizeHexColor(color?: string): string | undefined {
+  if (!color || typeof color !== "string") return undefined;
+  const trimmed = color.trim();
+  if (!trimmed) return undefined;
+  const normalized = trimmed.startsWith("#") ? trimmed : `#${trimmed}`;
+  return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(normalized)
+    ? normalized.toUpperCase()
+    : undefined;
+}
+
+export function resolveBrandBgColor(
+  slug: string,
+  brandColors?: BrandColorEntry[],
+  itemBgColor?: string
+): string | undefined {
+  const cleanSlug = slug.toLowerCase().trim();
+  const settingsEntry = brandColors?.find(
+    (entry) => entry?.brandSlug?.toLowerCase().trim() === cleanSlug
+  );
+  return (
+    normalizeHexColor(settingsEntry?.bgColor) ||
+    normalizeHexColor(itemBgColor) ||
+    BRAND_CONFIGS[cleanSlug]?.bg
+  );
+}

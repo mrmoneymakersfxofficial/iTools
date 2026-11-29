@@ -24,11 +24,17 @@ export const brandPromoBannersQuery = `*[_type == "brandPromoSlide" && isActive 
 }`;
 
 export const brandShowcaseSettingsQuery = `*[_type == "brandShowcaseSettings"][0] {
+  brandColors[] {
+    brandName,
+    brandSlug,
+    bgColor
+  },
   brands[]->{
     _id,
     name,
     "slug": coalesce(slug.current, slug),
     showInGrid,
+    bgColor,
     logo { asset-> { url, metadata { dimensions { width, height } } } },
     logoMobile { asset-> { url, metadata { dimensions { width, height } } } }
   }
@@ -39,6 +45,7 @@ export const brandShowcaseQuery = `*[_type == "brandShowcaseItem" && isActive ==
   name,
   "slug": coalesce(slug.current, slug),
   showInGrid,
+  bgColor,
   logo { asset-> { url, metadata { dimensions { width, height } } } },
   logoMobile { asset-> { url, metadata { dimensions { width, height } } } },
   order
@@ -413,6 +420,7 @@ export const homePageQuery = `{
   "heroBanners": ${heroBannersQuery},
   "brandPromoBanners": ${brandPromoBannersQuery},
   "brandShowcase": ${brandShowcaseSettingsQuery},
+  "brandShowcaseItems": ${brandShowcaseQuery},
   "trendingCategories": ${trendingCategoriesQuery},
   "categories": ${categoriesQuery},
   "products": ${productsQuery},

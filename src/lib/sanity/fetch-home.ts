@@ -26,7 +26,14 @@ export async function fetchHomePageData() {
       categories: data.categories?.length ? data.categories : fallback.categories,
       heroBanners: data.heroBanners?.length ? data.heroBanners : fallback.heroBanners,
       brandPromoBanners: data.brandPromoBanners?.length ? data.brandPromoBanners : fallback.brandPromoBanners,
-      brandShowcase: data.brandShowcase?.brands?.length ? data.brandShowcase : fallback.brandShowcase,
+      brandShowcase: {
+        brands: data.brandShowcase?.brands?.length
+          ? data.brandShowcase.brands
+          : data.brandShowcaseItems?.length
+            ? data.brandShowcaseItems
+            : fallback.brandShowcase,
+        brandColors: data.brandShowcase?.brandColors || [],
+      },
       trendingCategories: data.trendingCategories?.length ? data.trendingCategories : fallback.trendingCategories,
       products: data.products?.length ? data.products : fallback.products,
       featuredProducts: data.featuredProducts?.length ? data.featuredProducts : fallback.featuredProducts,
