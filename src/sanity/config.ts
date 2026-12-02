@@ -181,5 +181,14 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
+    templates: (prev) => [
+      ...prev,
+      {
+        id: "promoBanner-sataFavorites",
+        title: "Banner Favoritos de los Profesionales",
+        schemaType: "promoBanner",
+        value: { section: "sataFavorites", isActive: true, order: 14 },
+      },
+    ],
   },
 });

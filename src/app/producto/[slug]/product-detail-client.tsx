@@ -710,7 +710,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                 </div>
 
                 {/* Quick Action Links: Compartir | Comparar | Alerta de precio | Agregar a la lista */}
-                <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-[#262626] text-xs text-gray-500 dark:text-gray-400">
+                <div className="grid grid-cols-4 divide-x divide-gray-200 dark:divide-[#262626] pt-3 border-t border-gray-100 dark:border-[#262626] text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
                   <button
                     type="button"
                     onClick={() => {
@@ -721,12 +721,11 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                         toast({ title: "Enlace copiado", description: "El enlace al producto se copió al portapapeles." });
                       }
                     }}
-                    className="flex items-center gap-1.5 hover:text-[#0056D2] transition-colors"
+                    className="flex flex-col items-center justify-center gap-1 px-1 py-1.5 text-center leading-tight hover:text-[#0056D2] transition-colors"
                   >
-                    <Share2 className="h-4 w-4" />
+                    <Share2 className="h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0" />
                     <span>Compartir</span>
                   </button>
-                  <span className="text-gray-300 dark:text-gray-700">|</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -741,30 +740,34 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                       });
                       toast({ title: inCompare ? "Ya está en comparación" : "Añadido a comparación", description: product.name });
                     }}
-                    className={cn("flex items-center gap-1.5 transition-colors", inCompare ? "text-[#0056D2] font-bold" : "hover:text-[#0056D2]")}
+                    className={cn(
+                      "flex flex-col items-center justify-center gap-1 px-1 py-1.5 text-center leading-tight transition-colors",
+                      inCompare ? "text-[#0056D2] font-bold" : "hover:text-[#0056D2]"
+                    )}
                   >
-                    <GitCompare className="h-4 w-4" />
+                    <GitCompare className="h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0" />
                     <span>{inCompare ? "En comparación" : "Comparar"}</span>
                   </button>
-                  <span className="text-gray-300 dark:text-gray-700">|</span>
                   <button
                     type="button"
                     onClick={() => toast({ title: "Alerta de Precio Activada", description: `Te avisaremos si ${product.name} baja de precio.` })}
-                    className="flex items-center gap-1.5 hover:text-[#0056D2] transition-colors"
+                    className="flex flex-col items-center justify-center gap-1 px-1 py-1.5 text-center leading-tight hover:text-[#0056D2] transition-colors"
                   >
-                    <Bell className="h-4 w-4" />
+                    <Bell className="h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0" />
                     <span>Alerta de precio</span>
                   </button>
-                  <span className="text-gray-300 dark:text-gray-700">|</span>
                   <button
                     type="button"
                     onClick={() => {
                       toggleItem(productIdentifier);
                       toast({ title: wishlisted ? "Eliminado de la lista" : "Añadido a la lista", description: product.name });
                     }}
-                    className={cn("flex items-center gap-1.5 transition-colors", wishlisted ? "text-[#E60000] font-bold" : "hover:text-[#E60000]")}
+                    className={cn(
+                      "flex flex-col items-center justify-center gap-1 px-1 py-1.5 text-center leading-tight transition-colors",
+                      wishlisted ? "text-[#E60000] font-bold" : "hover:text-[#E60000]"
+                    )}
                   >
-                    <Heart className={cn("h-4 w-4", wishlisted && "fill-[#E60000]")} />
+                    <Heart className={cn("h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0", wishlisted && "fill-[#E60000]")} />
                     <span>{wishlisted ? "En la lista" : "Agregar a la lista"}</span>
                   </button>
                 </div>

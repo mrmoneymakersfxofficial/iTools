@@ -6,8 +6,8 @@ export default defineType({
   type: "document",
   fields: [
     defineField({ name: "title", title: "Título", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "subtitle", title: "Subtítulo", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "cta", title: "Texto del botón CTA", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "subtitle", title: "Subtítulo (Opcional)", type: "string" }),
+    defineField({ name: "cta", title: "Texto del botón CTA (Opcional)", type: "string" }),
     defineField({ name: "link", title: "Enlace", type: "string" }),
     defineField({
       name: "image",
@@ -31,7 +31,7 @@ export default defineType({
       type: "datetime",
       description: "Si se establece, muestra una cuenta regresiva en el banner",
     }),
-    defineField({ name: "order", title: "Orden", type: "number", validation: (r) => r.required().min(0) }),
+    defineField({ name: "order", title: "Orden", type: "number", initialValue: 10, validation: (r) => r.required().min(0) }),
     defineField({ name: "isActive", title: "Activo", type: "boolean", initialValue: true }),
   ],
   orderings: [{ title: "Orden", name: "orderAsc", by: [{ field: "order", direction: "asc" }] }],

@@ -105,7 +105,7 @@ export const productsQuery = `*[_type == "product" && isActive == true && (showI
   videoUrl
 }`;
 
-export const dealTilesQuery = `*[_type == "dealTile" && isActive == true] | order(order asc) {
+export const dealTilesQuery = `*[_type == "dealTile" && isActive == true && !(_id in path('drafts.**'))] | order(order asc) {
   _id,
   _type,
   brand,
@@ -120,6 +120,7 @@ export const dealTilesQuery = `*[_type == "dealTile" && isActive == true] | orde
   originalPrice,
   promoPrice,
   productSlug,
+  order,
   image { asset-> { url, metadata { dimensions { width, height }, lqip } } },
   imageMobile { asset-> { url, metadata { dimensions { width, height }, lqip } } }
 }`;
@@ -195,6 +196,7 @@ export const giveawayBannerQuery = `*[_type == "giveawayBanner" && isActive == t
 export const promoBannersQuery = `*[_type == "promoBanner" && coalesce(isActive, true) == true && !(_id in path('drafts.**'))] | order(order asc) {
   _id,
   _type,
+  section,
   title,
   headline,
   description,
@@ -216,7 +218,10 @@ export const sectionHeadersQuery = `*[_type == "sectionHeader"] {
 }`;
 
 // Promo Popup - enhanced with new fields
-export const promoPopupQuery = `*[_type == "promoPopup" && coalesce(isActive, true) == true][0]{
+export const promoPopupQuery = `coalesce(
+  *[_type == "promoPopup" && _id == "promo-popup-main" && coalesce(isActive, true) == true][0],
+  *[_type == "promoPopup" && coalesce(isActive, true) == true][0]
+){
   title,
   subtitle,
   "image": image { asset-> { url, metadata { dimensions { width, height }, lqip } } },

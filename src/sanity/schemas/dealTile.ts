@@ -5,12 +5,12 @@ export default defineType({
   title: "Ofertas (Deal Tiles)",
   type: "document",
   fields: [
-    defineField({ name: "brand", title: "Marca (ej: BOSCH)", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "brand", title: "Marca (ej: BOSCH)", type: "string", initialValue: "iTools" }),
     defineField({ name: "brandColor", title: "Color de Marca (ej: #1e4b8f)", type: "string" }),
     defineField({ name: "textColor", title: "Color de Texto", type: "string", description: "Opcional, defecto #FFFFFF" }),
     defineField({ name: "title", title: "Título (ej: Batería de 18 V de regalo)", type: "string", validation: (r) => r.required() }),
     defineField({ name: "subtitle", title: "Subtítulo", type: "string" }),
-    defineField({ name: "href", title: "Link destino", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "href", title: "Link destino", type: "string", initialValue: "/ofertas" }),
     defineField({
       name: "countdownEnabled",
       title: "Habilitar Cuenta Regresiva",
@@ -62,7 +62,7 @@ export default defineType({
       options: { hotspot: true },
       description: "📐 Imagen adaptada para móviles (ej: 600 x 600 px o 750 x 600 px). Evita distorsiones o cortes en pantallas pequeñas.",
     }),
-    defineField({ name: "order", title: "Orden", type: "number", validation: (r) => r.required().min(0) }),
+    defineField({ name: "order", title: "Orden", type: "number", initialValue: 10, validation: (r) => r.required().min(0) }),
     defineField({ name: "isActive", title: "Activo", type: "boolean", initialValue: true }),
   ],
   orderings: [{ title: "Orden", name: "orderAsc", by: [{ field: "order", direction: "asc" }] }],

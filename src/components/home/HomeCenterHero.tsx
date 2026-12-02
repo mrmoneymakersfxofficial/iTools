@@ -148,38 +148,44 @@ export function HomeCenterHero({
           />
         </Link>
 
+        <button
+          type="button"
+          onClick={() => {
+            if (topSlides.length > 1) {
+              setTopIndex((prev) => (prev - 1 + topSlides.length) % topSlides.length);
+            }
+          }}
+          aria-label="Slide anterior"
+          className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-90 hover:opacity-100 transition-all cursor-pointer"
+        >
+          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (topSlides.length > 1) {
+              setTopIndex((prev) => (prev + 1) % topSlides.length);
+            }
+          }}
+          aria-label="Siguiente slide"
+          className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-90 hover:opacity-100 transition-all cursor-pointer"
+        >
+          <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
+        </button>
         {topSlides.length > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={() => setTopIndex((prev) => (prev - 1 + topSlides.length) % topSlides.length)}
-              aria-label="Slide anterior"
-              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setTopIndex((prev) => (prev + 1) % topSlides.length)}
-              aria-label="Siguiente slide"
-              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-black/40 px-2.5 py-1 rounded-full backdrop-blur-sm">
-              {topSlides.map((s, idx) => (
-                <button
-                  key={s._id || idx}
-                  type="button"
-                  onClick={() => setTopIndex(idx)}
-                  aria-label={`Ir al slide ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === topIndex % topSlides.length ? "w-5 bg-[#E60000]" : "w-1.5 bg-white/60 hover:bg-white"
-                  }`}
-                />
-              ))}
-            </div>
-          </>
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-black/40 px-2.5 py-1 rounded-full backdrop-blur-sm">
+            {topSlides.map((s, idx) => (
+              <button
+                key={s._id || idx}
+                type="button"
+                onClick={() => setTopIndex(idx)}
+                aria-label={`Ir al slide ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  idx === topIndex % topSlides.length ? "w-5 bg-[#E60000]" : "w-1.5 bg-white/60 hover:bg-white"
+                }`}
+              />
+            ))}
+          </div>
         )}
       </div>
 

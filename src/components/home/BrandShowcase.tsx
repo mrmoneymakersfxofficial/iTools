@@ -7,6 +7,7 @@ import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 import {
   BRAND_SHOWCASE_ORDER,
   BRAND_CONFIGS,
+  findSanityBrand,
   resolveBrandBgColor,
   type BrandColorEntry,
 } from "@/lib/constants/brands";
@@ -44,16 +45,10 @@ function mergeBrands(
   sanityBrands: SanityBrand[],
   brandColors?: BrandColorEntry[]
 ): MergedBrand[] {
-  const sanityBySlug = new Map<string, SanityBrand>();
-  for (const b of sanityBrands) {
-    const raw = typeof b.slug === "string" ? b.slug : b.slug?.current || "";
-    if (raw) sanityBySlug.set(raw.toLowerCase().trim(), b);
-  }
-
   // Strictly follow BRAND_SHOWCASE_ORDER (18 brands, 3 rows of 6)
   return BRAND_SHOWCASE_ORDER.map((slug) => {
     const config = BRAND_CONFIGS[slug];
-    const sanityData = sanityBySlug.get(slug);
+    const sanityData = findSanityBrand(sanityBrands, slug);
 
     return {
       _id: sanityData?._id || `brand-${slug}`,
@@ -168,11 +163,7 @@ function renderGrid(
                     <img
                       src={imgSrc || brand.logoMobile!.asset!.url!}
                       alt={brand.name}
-                      className={`w-full h-full ${
-                        hasMobileLogo
-                          ? "object-contain sm:object-cover"
-                          : "object-contain p-1.5 sm:p-0 sm:object-cover"
-                      }`}
+                      className="w-full h-full object-contain"
                       loading="lazy"
                       onError={(e) => {
                         const img = e.currentTarget;

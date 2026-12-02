@@ -6,6 +6,21 @@ export default defineType({
   type: "document",
   fields: [
     defineField({ name: "title", title: "Título (ej: EGO, LIQUIDACIÓN)", type: "string", validation: (r) => r.required() }),
+    defineField({
+      name: "section",
+      title: "Sección donde se muestra (Opcional)",
+      type: "string",
+      options: {
+        list: [
+          { title: "Favoritos de los Profesionales (Slider SATA)", value: "sataFavorites" },
+          { title: "Promociones Exclusivas", value: "exclusivePromos" },
+          { title: "Equipa tu Taller", value: "equipWorkshop" },
+          { title: "Ofertas para Profesionales", value: "proDeals" },
+          { title: "Hero Banners Inferiores", value: "heroBottom" },
+        ],
+      },
+      description: "Selecciona 'Favoritos de los Profesionales' para agregar más sliders en esa ubicación.",
+    }),
     defineField({ name: "headline", title: "Titular", type: "string" }),
     defineField({ name: "description", title: "Descripción", type: "text", rows: 3 }),
     defineField({ name: "ctaText", title: "Texto del botón", type: "string" }),
@@ -25,7 +40,7 @@ export default defineType({
       options: { hotspot: true },
       description: "📐 Imagen adaptada para móviles (ej: 750 x 600 px o 800 x 800 px). Si se sube una imagen aquí, se mostrará en dispositivos móviles evitando que la versión horizontal se distorsione o corte (igual que en Bsale).",
     }),
-    defineField({ name: "order", title: "Orden", type: "number", validation: (r) => r.required().min(0) }),
+    defineField({ name: "order", title: "Orden", type: "number", initialValue: 10, validation: (r) => r.required().min(0) }),
     defineField({ name: "isActive", title: "Activo", type: "boolean", initialValue: true }),
   ],
   orderings: [{ title: "Orden", name: "orderAsc", by: [{ field: "order", direction: "asc" }] }],

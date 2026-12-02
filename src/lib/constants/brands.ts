@@ -64,6 +64,34 @@ export function normalizeHexColor(color?: string): string | undefined {
     : undefined;
 }
 
+export function normalizeSlugKey(slug?: string): string {
+  if (!slug || typeof slug !== "string") return "";
+  return slug.toLowerCase().trim().replace(/[^a-z0-9]/g, "");
+}
+
+export function findSanityBrand<
+  T extends { _id?: string; slug?: string | { current?: string } }
+>(items: T[] | undefined, targetSlug: string): T | undefined {
+  if (!items?.length) return undefined;
+  const cleanTarget = targetSlug.toLowerCase().trim();
+  const compactTarget = normalizeSlugKey(cleanTarget);
+
+  const getSlug = (item: T) =>
+    (typeof item.slug === "string" ? item.slug : item.slug?.current || "")
+      .toLowerCase()
+      .trim();
+
+  return (
+    items.find((item) => getSlug(item) === cleanTarget) ||
+    items.find((item) => normalizeSlugKey(getSlug(item)) === compactTarget) ||
+    items.find(
+      (item) =>
+        item._id === `brand-${cleanTarget}` ||
+        item._id === `drafts.brand-${cleanTarget}`
+    )
+  );
+}
+
 export function resolveBrandBgColor(
   slug: string,
   brandColors?: BrandColorEntry[],

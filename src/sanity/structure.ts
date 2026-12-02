@@ -108,10 +108,20 @@ export const structure: StructureResolver = (S) =>
                     .documentId("deal-tile-duo-countdown")
                 ),
               S.listItem()
-                .title("Promos Express (4 Combos Principales)")
+                .title("Favoritos de los Profesionales (Sliders)")
                 .child(
                   S.documentList()
-                    .title("4 Combos Promos Express")
+                    .title("Favoritos de los Profesionales (Sliders)")
+                    .schemaType("promoBanner")
+                    .filter('_type == "promoBanner" && (_id match "promo-banner-sata*" || section == "sataFavorites")')
+                    .initialValueTemplates([S.initialValueTemplateItem("promoBanner-sataFavorites")])
+                ),
+              S.listItem()
+                .title("Promos Express (Carrusel / Combos)")
+                .child(
+                  S.documentList()
+                    .title("Promos Express (Sliders / Combos)")
+                    .schemaType("dealTile")
                     .filter('_type == "dealTile" && _id != "deal-tile-duo-countdown" && !(_id in path("drafts.**"))')
                 ),
               S.documentTypeListItem("dealTile").title("Todos los Deal Tiles / Ofertas"),

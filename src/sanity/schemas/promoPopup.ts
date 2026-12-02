@@ -20,10 +20,10 @@ export default defineType({
     }),
     defineField({
       name: "image",
-      title: "Imagen del Popup",
+      title: "Imagen del Producto en Oferta Especial (Popup)",
       type: "image",
       options: { hotspot: true },
-      description: "📐 Formato 100% adaptable sin cortes: Se recomienda formato panorámico 16:9 (ej: 800 x 450 px o 600 x 340 px) o 4:3. El diseño del popup se adaptará automáticamente a la imagen completa sin recortar ningún texto, título ni elemento.",
+      description: "📐 Sube aquí la foto del producto para el modal emergente. Se adapta completa sin recortes (recomendado 800 x 450 px o 600 x 450 px).",
     }),
     defineField({
       name: "originalPrice",

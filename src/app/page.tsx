@@ -41,6 +41,12 @@ export default async function Home() {
   const workshopProducts = allProducts.filter((p: any) => p.showInNewArrivals || p.stock > 0);
 
   const countdownTile = data.dealTiles?.find((t: any) => t._id === "deal-tile-duo-countdown") || data.dealTiles?.find((t: any) => t.title?.toLowerCase().includes("chambeador"));
+  const sataBanners = (data.promoBanners || []).filter(
+    (b: any) =>
+      b._id === "promo-banner-sata-380" ||
+      b._id?.startsWith("promo-banner-sata") ||
+      b.section === "sataFavorites"
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FDFDFD] dark:bg-[#0A0A0A]">
@@ -97,7 +103,7 @@ export default async function Home() {
             title={data.homeSettings?.equipWorkshopTitle}
           />
           <SataFavoritesBanner
-            banner={data.promoBanners?.find((b: any) => b._id === "promo-banner-sata-380")}
+            banners={sataBanners}
             title={data.homeSettings?.sataFavoritesTitle}
           />
           <ExperienceSection
@@ -203,7 +209,7 @@ export default async function Home() {
 
           {/* ── IMAGE 4: Favoritos de los Profesionales (SATA 380 piezas) ── */}
           <SataFavoritesBanner
-            banner={data.promoBanners?.find((b: any) => b._id === "promo-banner-sata-380")}
+            banners={sataBanners}
             title={data.homeSettings?.sataFavoritesTitle}
           />
 

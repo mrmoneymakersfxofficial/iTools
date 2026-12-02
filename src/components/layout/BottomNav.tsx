@@ -14,7 +14,7 @@ import type { Product } from "@/types";
 import { formatPrice } from "@/lib/format";
 import { useAiChatStore } from "@/stores/ai-chat-store";
 import { useGlobalSettings } from "@/stores/global-settings-context";
-import { resolveBrandBgColor } from "@/lib/constants/brands";
+import { findSanityBrand, resolveBrandBgColor } from "@/lib/constants/brands";
 
 const brandLinks = [
   { name: "Milwaukee", slug: "milwaukee", color: "#DB001A", textColor: "#FFF" },
@@ -184,9 +184,7 @@ export function BottomNav() {
             {/* Brand cards grid — Solo las 18 marcas oficiales, usando logoMobile de Sanity si está cargado */}
             <div className="px-3 pb-6 grid grid-cols-2 gap-2 overflow-y-auto max-h-[58vh] no-scrollbar">
               {brandLinks.map((brand) => {
-                const sanityBrand = (brandShowcase || []).find(
-                  (sb) => (sb.slug || "").toLowerCase().trim() === brand.slug
-                );
+                const sanityBrand = findSanityBrand(brandShowcase, brand.slug);
                 const bgHex = resolveBrandBgColor(brand.slug, brandColors, sanityBrand?.bgColor) || brand.color;
                 const mobileLogoUrl = sanityBrand?.logoMobile?.asset?.url;
                 const desktopLogoUrl = sanityBrand?.logo?.asset?.url;
