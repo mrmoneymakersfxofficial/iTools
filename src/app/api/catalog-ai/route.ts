@@ -1,54 +1,48 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
-import { serverClient } from "@/sanity/client.server";
+import { searchCatalogForAI } from "@/lib/ai/catalog-search";
+import { buildAdvisorReply, type AdvisorContext } from "@/lib/ai/sales-advisor";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const searchParams = req.nextUrl.searchParams;
-    const query = searchParams.get("q") || "";
-    
-    if (!query || query.length < 3) {
+    const query = req.nextUrl.searchParams.get("q")?.trim() || "";
+    if (query.length < 2) {
       return NextResponse.json({ products: [] });
     }
-
-    // Tokenize the query into words, filter out short/common stop words
-    const stopWords = ["el", "la", "los", "las", "un", "una", "unos", "unas", "de", "del", "para", "por", "con", "cual", "es", "que"];
-    const tokens = query.toLowerCase()
-      .replace(/[^\w\sñáéíóú]/gi, "") // remove punctuation
-      .split(/\s+/)
-      .filter(t => t.length > 2 && !stopWords.includes(t));
-      
-    if (tokens.length === 0) {
-      return NextResponse.json({ products: [] });
-    }
-
-    // Build dynamic GROQ match string: (name match "*word1*" && name match "*word2*")
-    const nameMatchConditions = tokens.map((token, i) => `name match $token${i}`).join(" && ");
-    const skuMatchConditions = tokens.map((token, i) => `sku match $token${i}`).join(" && ");
-    
-    const groqQuery = `*[_type == "product" && isActive == true && ((${nameMatchConditions}) || (${skuMatchConditions}))][0...5] {
-      _id,
-      name,
-      "slug": slug.current,
-      sku,
-      price,
-      salePrice,
-      stock,
-      "image": image.asset->url
-    }`;
-
-    // Prepare params dynamically
-    const params: Record<string, string> = {};
-    tokens.forEach((token, i) => {
-      params[`token${i}`] = `*${token}*`;
-    });
-
-    const products = await serverClient.fetch(groqQuery, params);
-
+    const products = await searchCatalogForAI({ query, limit: 6 });
     return NextResponse.json({ products });
   } catch (error) {
-    console.error("[Catalog AI] Error fetching products", error);
-    return NextResponse.json({ products: [] }, { status: 500 });
+    console.error("[Catalog AI GET] Error:", error);
+    return NextResponse.json({ products: [] }, { status: 200 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = (await req.json().catch(() => ({}))) as {
+      message?: string;
+      context?: AdvisorContext;
+    };
+    const message = typeof body?.message === "string" ? body.message.trim() : "";
+
+    if (!message) {
+      return NextResponse.json({
+        type: "text",
+        text: "¡Hola! Escríbeme qué herramienta o trabajo necesitas realizar y te recomiendo la mejor opción.",
+        suggestions: ["Taladros Milwaukee", "Rotomartillo concreto", "Combos en oferta"],
+      });
+    }
+
+    const reply = await buildAdvisorReply(message, body?.context || {});
+    return NextResponse.json(reply);
+  } catch (error) {
+    console.error("[Catalog AI POST] Error:", error);
+    return NextResponse.json({
+      type: "text",
+      text: "Tuve un inconveniente temporal consultando el catálogo en línea. Para atenderte sin demora, puedes hablar directo con un asesor real por WhatsApp:",
+      whatsappHandoff: true,
+      whatsappPrefill: "Hola iTools, necesito asesoría para elegir una herramienta.",
+    });
   }
 }
