@@ -59,6 +59,8 @@ const STOP_WORDS = new Set([
   "promocion", "menos", "hasta", "soles", "maximo", "presupuesto", "entre",
   "ver", "filtrar", "modelo", "modelos", "mas", "economico", "economicos",
   "economica", "economicas", "barato", "baratos", "barata", "baratas",
+  "herramienta", "herramientas", "maquina", "maquinas", "equipo", "equipos",
+  "producto", "productos", "articulo", "articulos",
 ]);
 
 const SYNONYM_MAP: Record<string, string[]> = {
