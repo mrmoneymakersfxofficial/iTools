@@ -21,7 +21,11 @@ function SidebarProductCard({ product }: { product: any }) {
   const displayPrice = product.salePrice || product.price || 0;
   const discount = comparePrice ? Math.round(((comparePrice - displayPrice) / comparePrice) * 100) : 0;
   const sanityAttr = getSanityAttr(product._id || product.id, "product", "image");
-  const imgUrl = product.image?.asset?.url || (typeof product.image === "string" ? product.image : null) || PRODUCT_FALLBACK_IMAGES[product.slug];
+  const imgUrl =
+    product.image?.asset?.url ||
+    product.images?.[0]?.asset?.url ||
+    (typeof product.image === "string" ? product.image : null) ||
+    PRODUCT_FALLBACK_IMAGES[product.slug];
   
   return (
     <Link

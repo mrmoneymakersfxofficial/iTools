@@ -23,80 +23,65 @@ export interface CatalogSearchOptions {
   maxPrice?: number;
   sortCheapest?: boolean;
   limit?: number;
+  coreNouns?: string[];
+  allowCombo?: boolean;
 }
 
 const KNOWN_BRANDS = [
-  "milwaukee",
-  "dewalt",
-  "makita",
-  "bosch",
-  "stanley",
-  "ingco",
-  "total",
-  "dong cheng",
-  "dongcheng",
-  "truper",
-  "sata",
-  "bahco",
-  "toptul",
-  "kamasa",
-  "emtop",
-  "dca",
-  "wagner",
-  "tramontina",
-  "kaili",
-  "ferrawyy",
-  "jadever",
+  "milwaukee", "dewalt", "makita", "bosch", "stanley", "ingco", "total",
+  "dong cheng", "dongcheng", "truper", "sata", "bahco", "toptul", "kamasa",
+  "emtop", "dca", "wagner", "tramontina", "kaili", "ferrawyy", "jadever",
 ];
 
 const STOP_WORDS = new Set([
   "el", "la", "los", "las", "un", "una", "unos", "unas", "de", "del", "para",
-  "por", "con", "cual", "cuales", "es", "son", "que", "quiero", "necesito",
-  "busco", "tienen", "tienes", "hay", "precio", "precios", "costo", "cuanto",
-  "cuesta", "vale", "recomiendas", "recomienda", "recomendacion", "mejor",
-  "mejores", "algo", "usar", "hacer", "trabajo", "como", "ver", "mostrar",
-  "dame", "buscando", "comprar", "cotizar", "oferta", "ofertas", "promo",
-  "promocion", "menos", "hasta", "soles", "maximo", "presupuesto", "entre",
-  "ver", "filtrar", "modelo", "modelos", "mas", "economico", "economicos",
-  "economica", "economicas", "barato", "baratos", "barata", "baratas",
-  "herramienta", "herramientas", "maquina", "maquinas", "equipo", "equipos",
-  "producto", "productos", "articulo", "articulos",
+  "por", "con", "y", "e", "o", "u", "al", "en", "cual", "cuales", "es", "son",
+  "que", "quiero", "necesito", "busco", "tienen", "tienes", "hay", "precio",
+  "precios", "costo", "cuanto", "cuesta", "vale", "recomiendas", "recomienda",
+  "recomendacion", "mejor", "mejores", "algo", "usar", "hacer", "trabajo",
+  "como", "ver", "mostrar", "dame", "buscando", "comprar", "cotizar", "oferta",
+  "ofertas", "promo", "promocion", "menos", "hasta", "soles", "maximo",
+  "presupuesto", "entre", "filtrar", "modelo", "modelos", "mas", "economico",
+  "economicos", "economica", "economicas", "barato", "baratos", "barata",
+  "baratas", "herramienta", "herramientas", "maquina", "maquinas", "equipo",
+  "equipos", "producto", "productos", "articulo", "articulos", "ademas", "tambien",
 ]);
 
-const SYNONYM_MAP: Record<string, string[]> = {
-  combos: ["combo"],
-  taladros: ["taladro"],
-  rotomartillos: ["rotomartillo"],
-  amoladoras: ["amoladora"],
-  esmeriles: ["amoladora"],
-  sierras: ["sierra"],
-  atornilladores: ["atornillador"],
-  llaves: ["llave"],
-  baterias: ["bateria"],
-  cargadores: ["cargador"],
-  repuestos: ["repuesto"],
-  esmeril: ["amoladora"],
-  pulidora: ["amoladora", "pulidora"],
-  rotopercutor: ["rotomartillo"],
-  martillo: ["rotomartillo", "demoledor", "martillo"],
-  cemento: ["rotomartillo", "percutor"],
-  concreto: ["rotomartillo", "percutor"],
-  pared: ["rotomartillo", "percutor"],
-  mecanica: ["impacto", "llave", "dados", "sata"],
-  automotriz: ["impacto", "llave", "sata", "toptul"],
-  madera: ["sierra", "caladora", "lijadora", "taladro"],
-  carpinteria: ["sierra", "lijadora", "fresadora", "caladora"],
-  metal: ["amoladora", "corte", "tronzadora"],
-  drywall: ["atornillador", "taladro"],
-  milwauke: ["milwaukee"],
-  milwakee: ["milwaukee"],
-  dewal: ["dewalt"],
-  dongcheng: ["dong cheng", "dongcheng"],
-  dong: ["dong cheng"],
-  cheng: ["dong cheng"],
-  bateria: ["bateria", "cargador"],
-  inalambrico: ["inalambrico", "inalambrica"],
-  inalambrica: ["inalambrica", "inalambrico"],
+const MODIFIER_WORDS = new Set([
+  "inalambrico", "inalambrica", "inalambricos", "inalambricas",
+  "electrico", "electrica", "profesional", "industrial", "compacto",
+  "compacta", "brushless", "carbones", "baretolls", "baretools", "baretool",
+]);
+
+const SYNONYM_MAP: Record<string, string> = {
+  combos: "combo",
+  taladros: "taladro",
+  rotomartillos: "rotomartillo",
+  rotopercutor: "rotomartillo",
+  amoladoras: "amoladora",
+  esmeriles: "amoladora",
+  esmeril: "amoladora",
+  pulidora: "amoladora",
+  sierras: "sierra",
+  atornilladores: "atornillador",
+  llaves: "llave",
+  baterias: "bateria",
+  cargadores: "cargador",
+  pistolas: "pistola",
+  repuestos: "repuesto",
+  soldadoras: "soldadora",
+  compresores: "compresor",
+  compresora: "compresor",
+  hidrolavadoras: "hidrolavadora",
+  lijadoras: "lijadora",
+  brocas: "broca",
+  discos: "disco",
+  milwauke: "milwaukee",
+  milwakee: "milwaukee",
+  dewal: "dewalt",
+  dongcheng: "dong cheng",
+  dong: "dong cheng",
+  cheng: "dong cheng",
 };
 
 export function normalizeText(text: string): string {
@@ -133,19 +118,17 @@ export function extractDetectedBrand(normalized: string): string | undefined {
   return undefined;
 }
 
-export function tokenizeQuery(rawQuery: string): string[] {
+export function tokenizeQuery(rawQuery: string, dropModifiers = false): string[] {
   const norm = normalizeText(rawQuery);
-  const rawTokens = norm.split(/\s+/).filter((t) => t.length >= 2 && !STOP_WORDS.has(t));
-  const expanded: string[] = [];
-  for (const tok of rawTokens) {
-    const mapped = SYNONYM_MAP[tok];
-    if (mapped) {
-      expanded.push(mapped[0]);
-    } else if (!/^\d+$/.test(tok) || tok.length >= 3) {
-      expanded.push(tok);
-    }
-  }
-  return Array.from(new Set(expanded)).slice(0, 5);
+  const rawTokens = norm.split(/\s+/).filter((t) => {
+    if (t.length < 2 || STOP_WORDS.has(t)) return false;
+    if (dropModifiers && MODIFIER_WORDS.has(t)) return false;
+    return true;
+  });
+  const expanded = rawTokens
+    .map((tok) => SYNONYM_MAP[tok] || tok)
+    .filter((tok) => !/^\d+$/.test(tok) || tok.length >= 2);
+  return Array.from(new Set(expanded)).slice(0, 6);
 }
 
 const PRODUCT_PROJECTION = `{
@@ -172,7 +155,7 @@ async function fetchByTokens(tokens: string[], mode: "AND" | "OR"): Promise<any[
   if (tokens.length === 0) return [];
   const joiner = mode === "AND" ? " && " : " || ";
   const conditions = tokens.map((_, i) => buildTermClause(`t${i}`)).join(joiner);
-  const groq = `*[_type == "product" && !(_id in path("drafts.**")) && coalesce(isActive, true) == true && (${conditions})][0...36] ${PRODUCT_PROJECTION}`;
+  const groq = `*[_type == "product" && !(_id in path("drafts.**")) && coalesce(isActive, true) == true && (${conditions})][0...40] ${PRODUCT_PROJECTION}`;
   const params: Record<string, string> = {};
   tokens.forEach((tok, i) => {
     params[`t${i}`] = `*${tok}*`;
@@ -198,12 +181,15 @@ function normalizeProductRecord(p: any): AIProduct {
       ? Math.round(((comparePrice - effectivePrice) / comparePrice) * 100)
       : 0;
 
+  const cleanName = cleanDisplayText(p.name);
+  const detectedBrand = cleanDisplayText(p.brand) || extractDetectedBrand(normalizeText(cleanName))?.toUpperCase() || "";
+
   return {
     _id: p._id,
-    name: cleanDisplayText(p.name),
+    name: cleanName,
     slug: p.slug || "",
     sku: p.sku || "",
-    brand: cleanDisplayText(p.brand),
+    brand: detectedBrand,
     category: cleanDisplayText(p.category),
     price: effectivePrice,
     salePrice: effectivePrice,
@@ -216,26 +202,50 @@ function normalizeProductRecord(p: any): AIProduct {
   };
 }
 
+function scoreProduct(p: AIProduct, coreNouns: string[], tokens: string[], allowCombo: boolean): number {
+  const normName = normalizeText(p.name);
+  const firstWords = normName.split(/\s+/).slice(0, 4).join(" ");
+  const normCat = normalizeText(p.category || "");
+  const fullText = `${normName} ${normalizeText(p.brand || "")} ${normCat}`;
+
+  let score = tokens.filter((t) => fullText.includes(t)).length * 6;
+  for (const noun of coreNouns) {
+    if (firstWords.includes(noun)) score += 30;
+    else if (normCat.includes(noun)) score += 18;
+    else if (normName.includes(noun)) score += 8;
+  }
+
+  if (!allowCombo) {
+    if (normName.startsWith("combo ")) score -= 18;
+    if (normName.startsWith("adaptador ") && !coreNouns.includes("adaptador")) score -= 20;
+    if (normName.startsWith("kit de sujecion") && !coreNouns.includes("sujecion")) score -= 16;
+  }
+
+  score += (p.stock > 0 ? 5 : 0) + (p.image ? 4 : 0) + (p.discountPct ? 2 : 0);
+  return score;
+}
+
 export async function searchCatalogForAI(options: CatalogSearchOptions): Promise<AIProduct[]> {
   const limit = options.limit ?? 4;
-  const tokens = tokenizeQuery(options.query);
+  const fullTokens = tokenizeQuery(options.query, false);
+  const coreTokens = tokenizeQuery(options.query, true);
   const brandHint = options.brandFilter || extractDetectedBrand(normalizeText(options.query));
-  if (brandHint && !tokens.includes(brandHint)) {
-    tokens.push(brandHint);
-  }
-  if (tokens.length === 0) return [];
+  if (brandHint && !fullTokens.includes(brandHint)) fullTokens.push(brandHint);
+  if (brandHint && !coreTokens.includes(brandHint)) coreTokens.push(brandHint);
 
-  let raw = await fetchByTokens(tokens, "AND");
-  if (raw.length < 3 && tokens.length > 1) {
-    const orResults = await fetchByTokens(tokens, "OR");
-    const existingIds = new Set(raw.map((r: any) => r._id));
-    for (const item of orResults) {
-      if (!existingIds.has(item._id)) {
-        raw.push(item);
-        existingIds.add(item._id);
-      }
-    }
+  if (fullTokens.length === 0) return [];
+
+  // 1. Exact AND match on all terms (including modifiers like "inalambrica")
+  let raw = await fetchByTokens(fullTokens, "AND");
+
+  // 2. If modifier (e.g. "inalambrica") caused 0 hits, try AND without modifiers (preserving core nouns + brand)
+  if (raw.length === 0 && coreTokens.length > 0 && coreTokens.length < fullTokens.length) {
+    raw = await fetchByTokens(coreTokens, "AND");
   }
+
+  const nounsToVerify = options.coreNouns?.length
+    ? options.coreNouns
+    : coreTokens.filter((t) => !KNOWN_BRANDS.includes(t) && t !== "dong cheng");
 
   const seen = new Set<string>();
   const normalized = raw
@@ -243,26 +253,20 @@ export async function searchCatalogForAI(options: CatalogSearchOptions): Promise
     .filter((p) => p.slug && p.price > 0)
     .filter((p) => {
       if (options.maxPrice && p.price > options.maxPrice) return false;
+      if (nounsToVerify.length > 0) {
+        const hay = normalizeText(`${p.name} ${p.category || ""}`);
+        if (!nounsToVerify.some((n) => hay.includes(n))) return false;
+      }
       const key = (p.sku || p.slug || p._id).trim().toUpperCase();
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     });
 
+  const allowCombo = options.allowCombo ?? /combo|kit/.test(normalizeText(options.query));
   normalized.sort((a, b) => {
-    const aText = normalizeText(`${a.name} ${a.brand || ""} ${a.category || ""}`);
-    const bText = normalizeText(`${b.name} ${b.brand || ""} ${b.category || ""}`);
-    const aMatches = tokens.filter((t) => aText.includes(t)).length;
-    const bMatches = tokens.filter((t) => bText.includes(t)).length;
-    if (bMatches !== aMatches) return bMatches - aMatches;
-
-    if (options.sortCheapest) {
-      return a.price - b.price;
-    }
-
-    const aScore = (a.image ? 4 : 0) + (a.stock > 0 ? 3 : 0) + (a.discountPct ? 2 : 0);
-    const bScore = (b.image ? 4 : 0) + (b.stock > 0 ? 3 : 0) + (b.discountPct ? 2 : 0);
-    return bScore - aScore;
+    if (options.sortCheapest) return a.price - b.price;
+    return scoreProduct(b, nounsToVerify, coreTokens, allowCombo) - scoreProduct(a, nounsToVerify, coreTokens, allowCombo);
   });
 
   return normalized.slice(0, limit);
