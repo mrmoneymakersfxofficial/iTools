@@ -22,6 +22,7 @@ export interface CatalogSearchOptions {
   brandFilter?: string;
   maxPrice?: number;
   sortCheapest?: boolean;
+  onlyInStock?: boolean;
   limit?: number;
   coreNouns?: string[];
   allowCombo?: boolean;
@@ -44,7 +45,8 @@ const STOP_WORDS = new Set([
   "presupuesto", "entre", "filtrar", "modelo", "modelos", "mas", "economico",
   "economicos", "economica", "economicas", "barato", "baratos", "barata",
   "baratas", "herramienta", "herramientas", "maquina", "maquinas", "equipo",
-  "equipos", "producto", "productos", "articulo", "articulos", "ademas", "tambien",
+  "equipos", "producto", "productos", "articulo", "articulos", "ademas",
+  "tambien", "stock", "disponible", "disponibles", "ayuda",
 ]);
 
 const MODIFIER_WORDS = new Set([
@@ -163,7 +165,7 @@ async function fetchByTokens(tokens: string[], mode: "AND" | "OR"): Promise<any[
   return (await client.fetch(groq, params)) || [];
 }
 
-function normalizeProductRecord(p: any): AIProduct {
+export function normalizeProductRecord(p: any): AIProduct {
   const basePrice = typeof p.price === "number" ? p.price : 0;
   const hasExplicitCompare = Boolean(p.comparePrice && p.comparePrice > basePrice);
   const effectivePrice = hasExplicitCompare
@@ -225,6 +227,28 @@ function scoreProduct(p: AIProduct, coreNouns: string[], tokens: string[], allow
   return score;
 }
 
+export async function fetchFeaturedDealsInStock(limit = 4, onlyOffers = false): Promise<AIProduct[]> {
+  const dealClause = onlyOffers ? "defined(salePrice) && salePrice > 0 && salePrice < price" : "price > 0";
+  const groq = `*[_type == "product" && !(_id in path("drafts.**")) && coalesce(isActive, true) == true && stock > 0 && ${dealClause}] | order(defined(image.asset) desc, showInBestSellers desc, stock desc)[0...24] ${PRODUCT_PROJECTION}`;
+  const raw = (await client.fetch(groq)) || [];
+  const seen = new Set<string>();
+  return raw
+    .map(normalizeProductRecord)
+    .filter((p: AIProduct) => {
+      if (!p.slug || p.price <= 0 || p.stock <= 0) return false;
+      const key = (p.sku || p.slug || p._id).toUpperCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a: AIProduct, b: AIProduct) => {
+      const aScore = (a.image ? 8 : 0) + (a.discountPct || 0) * 0.4 + Math.min(a.stock, 20) * 0.2;
+      const bScore = (b.image ? 8 : 0) + (b.discountPct || 0) * 0.4 + Math.min(b.stock, 20) * 0.2;
+      return bScore - aScore;
+    })
+    .slice(0, limit);
+}
+
 export async function searchCatalogForAI(options: CatalogSearchOptions): Promise<AIProduct[]> {
   const limit = options.limit ?? 4;
   const fullTokens = tokenizeQuery(options.query, false);
@@ -235,10 +259,7 @@ export async function searchCatalogForAI(options: CatalogSearchOptions): Promise
 
   if (fullTokens.length === 0) return [];
 
-  // 1. Exact AND match on all terms (including modifiers like "inalambrica")
   let raw = await fetchByTokens(fullTokens, "AND");
-
-  // 2. If modifier (e.g. "inalambrica") caused 0 hits, try AND without modifiers (preserving core nouns + brand)
   if (raw.length === 0 && coreTokens.length > 0 && coreTokens.length < fullTokens.length) {
     raw = await fetchByTokens(coreTokens, "AND");
   }
@@ -250,8 +271,9 @@ export async function searchCatalogForAI(options: CatalogSearchOptions): Promise
   const seen = new Set<string>();
   const normalized = raw
     .map(normalizeProductRecord)
-    .filter((p) => p.slug && p.price > 0)
-    .filter((p) => {
+    .filter((p: AIProduct) => p.slug && p.price > 0)
+    .filter((p: AIProduct) => {
+      if (options.onlyInStock && p.stock <= 0) return false;
       if (options.maxPrice && p.price > options.maxPrice) return false;
       if (nounsToVerify.length > 0) {
         const hay = normalizeText(`${p.name} ${p.category || ""}`);
@@ -264,7 +286,7 @@ export async function searchCatalogForAI(options: CatalogSearchOptions): Promise
     });
 
   const allowCombo = options.allowCombo ?? /combo|kit/.test(normalizeText(options.query));
-  normalized.sort((a, b) => {
+  normalized.sort((a: AIProduct, b: AIProduct) => {
     if (options.sortCheapest) return a.price - b.price;
     return scoreProduct(b, nounsToVerify, coreTokens, allowCombo) - scoreProduct(a, nounsToVerify, coreTokens, allowCombo);
   });

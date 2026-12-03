@@ -69,7 +69,7 @@ export function ChatProductList({
                   p.stock > 0 ? "text-emerald-600" : "text-amber-600"
                 }`}
               >
-                {p.stock > 0 ? "En stock" : "Consultar"}
+                {p.stock > 0 ? `Stock: ${p.stock} u.` : "Consultar"}
               </span>
             </div>
             <p className="text-[11px] font-bold text-gray-900 line-clamp-2 leading-snug group-hover:text-[#D1001C]">
