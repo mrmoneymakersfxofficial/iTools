@@ -157,7 +157,7 @@ export function BestSellersWorkshopSection({ products, backgroundBanner }: BestS
       name: product.name,
       slug: product.slug,
       price: product.salePrice || product.price,
-      image: product.image?.asset?.url || "/icon.png",
+      image: product.image?.asset?.url || product.images?.[0]?.asset?.url || "/icon.png",
       brand: product.brand?.name || "iTools",
       quantity: 1,
     } as any);
@@ -254,6 +254,7 @@ export function BestSellersWorkshopSection({ products, backgroundBanner }: BestS
                       {(() => {
                         const productImageUrl =
                           product.image?.asset?.url ||
+                          product.images?.[0]?.asset?.url ||
                           fallbackBestSellers.find(
                             (f) =>
                               f.slug === product.slug ||

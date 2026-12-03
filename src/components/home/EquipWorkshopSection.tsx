@@ -196,7 +196,7 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
       name: product.name,
       slug: product.slug,
       price: product.salePrice || product.price,
-      image: product.image?.asset?.url || "/icon.png",
+      image: product.image?.asset?.url || product.images?.[0]?.asset?.url || "/icon.png",
       brand: product.brand?.name || "iTools",
       quantity: 1,
     } as any);
@@ -401,9 +401,9 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
 
                       {/* Product Image */}
                       <div className="relative w-full aspect-square rounded-lg bg-white overflow-hidden flex items-center justify-center p-2 mb-2">
-                        {product.image?.asset?.url ? (
+                        {(product.image?.asset?.url || product.images?.[0]?.asset?.url) ? (
                           <img
-                            src={product.image.asset.url}
+                            src={product.image?.asset?.url || product.images?.[0]?.asset?.url}
                             alt={product.name}
                             className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                           />

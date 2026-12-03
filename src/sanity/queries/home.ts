@@ -77,7 +77,7 @@ export const categoriesQuery = `*[_type == "category" && isActive == true] | ord
   order
 }`;
 
-export const productsQuery = `*[_type == "product" && isActive == true && (showInTrending == true || showInFeatured == true || showInToolCrib == true || showInNewArrivals == true || showInBestSellers == true || defined(salePrice))][0...60] | order(order asc) {
+export const productsQuery = `*[_type == "product" && !(_id in path("drafts.**")) && isActive == true && (showInTrending == true || showInFeatured == true || showInToolCrib == true || showInNewArrivals == true || showInBestSellers == true || defined(salePrice) || defined(image.asset) || defined(images[0].asset))] | order(defined(image.asset) desc, defined(images[0].asset) desc, stock desc, order asc)[0...60] {
   _id,
   name,
   "slug": slug.current,
@@ -351,7 +351,7 @@ export const featuredReviewsQuery = `*[_type == "productReview" && isActive == t
   source
 }`;
 
-export const featuredProductsQuery = `*[_type == "product" && isActive == true && (showInFeatured == true || stock > 0)] | order(stock desc)[0...12] {
+export const featuredProductsQuery = `*[_type == "product" && !(_id in path("drafts.**")) && isActive == true && (showInFeatured == true || defined(image.asset) || defined(images[0].asset) || stock > 0)] | order(defined(image.asset) desc, defined(images[0].asset) desc, stock desc)[0...16] {
   _id,
   name,
   "slug": slug.current,
@@ -374,7 +374,7 @@ export const featuredProductsQuery = `*[_type == "product" && isActive == true &
   showInNewArrivals
 }`;
 
-export const newArrivalsQuery = `*[_type == "product" && isActive == true && (showInNewArrivals == true || stock > 0)] | order(_createdAt desc)[0...12] {
+export const newArrivalsQuery = `*[_type == "product" && !(_id in path("drafts.**")) && isActive == true && (showInNewArrivals == true || defined(image.asset) || defined(images[0].asset) || stock > 0)] | order(defined(image.asset) desc, defined(images[0].asset) desc, _createdAt desc)[0...16] {
   _id,
   name,
   "slug": slug.current,
@@ -397,7 +397,7 @@ export const newArrivalsQuery = `*[_type == "product" && isActive == true && (sh
   showInNewArrivals
 }`;
 
-export const trendingProductsQuery = `*[_type == "product" && isActive == true && (showInTrending == true || defined(salePrice))] | order(stock desc)[0...12] {
+export const trendingProductsQuery = `*[_type == "product" && !(_id in path("drafts.**")) && isActive == true && (showInTrending == true || defined(salePrice))] | order(defined(image.asset) desc, defined(images[0].asset) desc, stock desc)[0...16] {
   _id,
   name,
   "slug": slug.current,

@@ -37,8 +37,19 @@ export default async function Home() {
   const bestSellers = bestSellersFromSettings.length > 0
     ? bestSellersFromSettings
     : (bestSellersFromFlags.length > 0 ? bestSellersFromFlags : []);
-  const proProducts = allProducts.filter((p: any) => p.showInFeatured || p.price > 100);
-  const workshopProducts = allProducts.filter((p: any) => p.showInNewArrivals || p.stock > 0);
+  const hasImg = (p: any) => Boolean(p?.image?.asset?.url || p?.images?.[0]?.asset?.url);
+  const isToolProduct = (p: any) => !/^(kit carbon|carbon escobilla|interruptor)/i.test(p?.name || "");
+  const featuredSource = data.featuredProducts?.length ? data.featuredProducts : allProducts;
+  const proImaged = featuredSource.filter((p: any) => hasImg(p) && isToolProduct(p));
+  const proProducts = proImaged.length >= 4
+    ? proImaged
+    : allProducts.filter((p: any) => p.showInFeatured || p.price > 100);
+
+  const workshopSource = data.newArrivals?.length ? data.newArrivals : allProducts;
+  const workshopImaged = workshopSource.filter((p: any) => hasImg(p) && isToolProduct(p));
+  const workshopProducts = workshopImaged.length >= 5
+    ? workshopImaged
+    : allProducts.filter((p: any) => p.showInNewArrivals || p.stock > 0);
 
   const countdownTile = data.dealTiles?.find((t: any) => t._id === "deal-tile-duo-countdown") || data.dealTiles?.find((t: any) => t.title?.toLowerCase().includes("chambeador"));
   const sataBanners = (data.promoBanners || []).filter(
