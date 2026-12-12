@@ -8,6 +8,7 @@ import { useCartStore } from "@/stores/cart-store";
 import { useWishlistStore } from "@/stores/wishlist-store";
 import { toast } from "@/hooks/use-toast";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
+import { PanoramicBannerSlider, collectBannerSlides } from "@/components/home/PanoramicBannerSlider";
 
 interface EquipWorkshopSectionProps {
   products?: any[];
@@ -134,11 +135,11 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
   const titleAttr = getSanityAttr("homeSettings", "homeSettings", "equipWorkshopTitle");
 
   const bAuto = banners?.find((b: any) => b._id === "promo-banner-taller-autostyle");
+  const topWorkshopSlides = collectBannerSlides(banners, ["promo-banner-taller-autostyle"], "equipWorkshopTop", bAuto);
   const bTotal = banners?.find((b: any) => b._id === "promo-banner-total-530w");
   const bMakita = banners?.find((b: any) => b._id === "promo-banner-taller-card2") || banners?.find((b: any) => b._id === "promo-banner-taller-makita");
   const bMilwaukee = banners?.find((b: any) => b._id === "promo-banner-taller-card3") || banners?.find((b: any) => b._id === "promo-banner-taller-milwaukee");
 
-  const attrAuto = getSanityAttr(bAuto?._id || "promo-banner-taller-autostyle", "promoBanner", "image");
   const attrTotal = getSanityAttr(bTotal?._id || "promo-banner-total-530w", "promoBanner", "image");
   const attrMakita = getSanityAttr(bMakita?._id || "promo-banner-taller-card2", "promoBanner", "image");
   const attrMilwaukee = getSanityAttr(bMilwaukee?._id || "promo-banner-taller-card3", "promoBanner", "image");
@@ -237,28 +238,20 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
           </h2>
         </div>
 
-        {/* Top Panoramic Auto Style Banner */}
-        <Link
-          href={bAuto?.link || "/categoria/herramientas-electricas"}
-          {...attrAuto}
-          className={`group relative block w-full ${
-            bAuto?.imageMobile?.asset?.url ? "aspect-[4/3] sm:aspect-auto sm:h-[130px] md:h-[145px]" : "h-[110px] sm:h-[130px] md:h-[145px]"
-          } rounded-xl overflow-hidden shadow-sm border border-[#E0E0E0] dark:border-[#333] transition-transform duration-300 hover:scale-[1.005] mb-3 sm:mb-4`}
-        >
-          <picture className="w-full h-full block">
-            {bAuto?.imageMobile?.asset?.url && (
-              <source
-                media="(max-width: 640px)"
-                srcSet={bAuto.imageMobile.asset.url}
-              />
-            )}
-            <img
-              src={bAuto?.image?.asset?.url || "/banners/sections/autostyle-banner.webp"}
-              alt={bAuto?.title || "Auto Style hasta 50% de ahorro"}
-              className="w-full h-full object-cover"
-            />
-          </picture>
-        </Link>
+        {/* Top Panoramic Auto Style / Workshop Slider */}
+        <div className="mb-3 sm:mb-4">
+          <PanoramicBannerSlider
+            slides={topWorkshopSlides}
+            defaultId="promo-banner-taller-autostyle"
+            defaultAlt="Auto Style hasta 50% de ahorro"
+            defaultLink="/categoria/herramientas-electricas"
+            defaultImage="/banners/sections/autostyle-banner.webp"
+            desktopHeightClass="sm:h-[130px] md:h-[145px]"
+            mobileAspectClass="aspect-[4/3]"
+            mobileFixedHeightClass="h-[110px]"
+            ariaLabel="Sliders panorámicos Equipa tu Taller"
+          />
+        </div>
 
         {/* 3 Banners Row (33% / 33% / 33%) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-4">

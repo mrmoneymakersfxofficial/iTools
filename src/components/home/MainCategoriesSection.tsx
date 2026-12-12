@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
@@ -49,6 +49,8 @@ export function MainCategoriesSection({ dealTiles, homeSettings, title }: MainCa
 
   const [startIndex, setStartIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const swipeStartX = useRef<number | null>(null);
+  const didSwipe = useRef(false);
 
   useEffect(() => {
     if (slides.length <= 1 || isPaused) return;
@@ -97,29 +99,29 @@ export function MainCategoriesSection({ dealTiles, homeSettings, title }: MainCa
               {sectionTitle}
             </h2>
           </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={handlePrev}
-              aria-label="Promos Express anterior"
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white dark:bg-[#1E1E1E] border border-gray-200 dark:border-gray-700 shadow-sm flex items-center justify-center text-gray-700 dark:text-gray-200 hover:bg-[#E60000] hover:text-white hover:border-[#E60000] transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={handleNext}
-              aria-label="Promos Express siguiente"
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white dark:bg-[#1E1E1E] border border-gray-200 dark:border-gray-700 shadow-sm flex items-center justify-center text-gray-700 dark:text-gray-200 hover:bg-[#E60000] hover:text-white hover:border-[#E60000] transition-colors cursor-pointer"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
         </div>
 
-        {/* Carousel Track with side arrows overlay */}
-        <div className="relative group">
+        {/* Carousel Track with side arrows overlay & finger swipe */}
+        <div
+          className="relative group touch-pan-y overscroll-x-contain select-none"
+          onTouchStart={(e) => {
+            swipeStartX.current = e.touches[0].clientX;
+            didSwipe.current = false;
+          }}
+          onTouchEnd={(e) => {
+            if (swipeStartX.current === null || slides.length <= 1) {
+              swipeStartX.current = null;
+              return;
+            }
+            const delta = e.changedTouches[0].clientX - swipeStartX.current;
+            swipeStartX.current = null;
+            if (Math.abs(delta) >= 40) {
+              didSwipe.current = true;
+              if (delta < 0) handleNext();
+              else handlePrev();
+            }
+          }}
+        >
           <button
             type="button"
             onClick={handlePrev}
@@ -148,6 +150,12 @@ export function MainCategoriesSection({ dealTiles, homeSettings, title }: MainCa
                 <Link
                   key={`${tileId}-${idx}`}
                   href={tile.href || "/ofertas"}
+                  onClick={(e) => {
+                    if (didSwipe.current) {
+                      e.preventDefault();
+                      didSwipe.current = false;
+                    }
+                  }}
                   {...tileSanityAttr}
                   className={`group/card relative rounded-xl overflow-hidden shadow-sm border border-[#E0E0E0] dark:border-[#333] transition-transform duration-300 hover:scale-[1.01] bg-[#0047AB] ${
                     idx >= 2 ? "hidden lg:block" : ""

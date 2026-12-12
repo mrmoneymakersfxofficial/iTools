@@ -18,7 +18,22 @@ export const productBySlugQuery = `*[_type == "product" && slug.current == $slug
     _id,
     name,
     "slug": coalesce(slug.current, slug),
-    logo { asset-> { url } }
+    bgColor,
+    logo { asset-> { url } },
+    logoMobile { asset-> { url } }
+  },
+  "brandColors": *[_type == "brandShowcaseSettings"][0].brandColors[] {
+    brandName,
+    brandSlug,
+    bgColor
+  },
+  "allBrands": *[_type == "brandShowcaseItem" && coalesce(isActive, true) == true] {
+    _id,
+    name,
+    "slug": coalesce(slug.current, slug),
+    bgColor,
+    logo { asset-> { url } },
+    logoMobile { asset-> { url } }
   },
   category-> {
     _id,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
@@ -80,6 +80,31 @@ export function HomeCenterHero({
   const [topIndex, setTopIndex] = useState(0);
   const [midIndex, setMidIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const topSwipeStartX = useRef<number | null>(null);
+  const topDidSwipe = useRef(false);
+  const midSwipeStartX = useRef<number | null>(null);
+  const midDidSwipe = useRef(false);
+
+  const handleSwipeEnd = (
+    endX: number,
+    startRef: React.MutableRefObject<number | null>,
+    didSwipeRef: React.MutableRefObject<boolean>,
+    slideCount: number,
+    setIndex: React.Dispatch<React.SetStateAction<number>>
+  ) => {
+    if (startRef.current === null || slideCount <= 1) {
+      startRef.current = null;
+      return;
+    }
+    const delta = endX - startRef.current;
+    startRef.current = null;
+    if (Math.abs(delta) >= 40) {
+      didSwipeRef.current = true;
+      setIndex((prev) =>
+        delta < 0 ? (prev + 1) % slideCount : (prev - 1 + slideCount) % slideCount
+      );
+    }
+  };
 
   useEffect(() => {
     if (topSlides.length <= 1 || isPaused) return;
@@ -130,7 +155,34 @@ export function HomeCenterHero({
     >
       {/* ── 1. Top Large Slider: Hero Banners ── */}
       <div
-        className={`group relative w-full ${
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Sliders principales"
+        onTouchStart={(e) => {
+          topSwipeStartX.current = e.touches[0].clientX;
+          topDidSwipe.current = false;
+        }}
+        onTouchEnd={(e) =>
+          handleSwipeEnd(
+            e.changedTouches[0].clientX,
+            topSwipeStartX,
+            topDidSwipe,
+            topSlides.length,
+            setTopIndex
+          )
+        }
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse") {
+            topSwipeStartX.current = e.clientX;
+            topDidSwipe.current = false;
+          }
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerType === "mouse") {
+            handleSwipeEnd(e.clientX, topSwipeStartX, topDidSwipe, topSlides.length, setTopIndex);
+          }
+        }}
+        className={`group relative w-full touch-pan-y overscroll-x-contain select-none ${
           currentTop?.imageMobile?.asset?.url
             ? "aspect-[4/3] sm:aspect-auto sm:h-[240px] md:h-[280px]"
             : "h-[180px] sm:h-[240px] md:h-[280px]"
@@ -139,6 +191,12 @@ export function HomeCenterHero({
         <Link
           href={currentTop?.link || "/marca/dewalt"}
           {...topSanityAttr}
+          onClick={(e) => {
+            if (topDidSwipe.current) {
+              e.preventDefault();
+              topDidSwipe.current = false;
+            }
+          }}
           className="block w-full h-full transition-transform duration-300 hover:scale-[1.005]"
         >
           <ResponsiveBannerMedia
@@ -191,7 +249,34 @@ export function HomeCenterHero({
 
       {/* ── 2. Mid Slim Banner Slider ── */}
       <div
-        className={`group relative w-full ${
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Sliders de marcas destacadas"
+        onTouchStart={(e) => {
+          midSwipeStartX.current = e.touches[0].clientX;
+          midDidSwipe.current = false;
+        }}
+        onTouchEnd={(e) =>
+          handleSwipeEnd(
+            e.changedTouches[0].clientX,
+            midSwipeStartX,
+            midDidSwipe,
+            midSlides.length,
+            setMidIndex
+          )
+        }
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse") {
+            midSwipeStartX.current = e.clientX;
+            midDidSwipe.current = false;
+          }
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerType === "mouse") {
+            handleSwipeEnd(e.clientX, midSwipeStartX, midDidSwipe, midSlides.length, setMidIndex);
+          }
+        }}
+        className={`group relative w-full touch-pan-y overscroll-x-contain select-none ${
           currentMid?.imageMobile?.asset?.url
             ? "aspect-[3/1] sm:aspect-auto sm:h-[88px]"
             : "h-[75px] sm:h-[88px]"
@@ -203,6 +288,12 @@ export function HomeCenterHero({
             (currentMid?.brandSlug ? `/marca/${currentMid.brandSlug}` : "/marca/milwaukee")
           }
           {...midSanityAttr}
+          onClick={(e) => {
+            if (midDidSwipe.current) {
+              e.preventDefault();
+              midDidSwipe.current = false;
+            }
+          }}
           className="block w-full h-full transition-transform duration-300 hover:scale-[1.005]"
         >
           <ResponsiveBannerMedia
@@ -212,19 +303,38 @@ export function HomeCenterHero({
           />
         </Link>
         {midSlides.length > 1 && (
-          <div className="absolute bottom-1.5 right-2.5 z-10 flex items-center gap-1 bg-black/40 px-2 py-0.5 rounded-full">
-            {midSlides.map((s, idx) => (
-              <button
-                key={s._id || idx}
-                type="button"
-                onClick={() => setMidIndex(idx)}
-                aria-label={`Banner medio ${idx + 1}`}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  idx === midIndex % midSlides.length ? "w-4 bg-white" : "w-1.5 bg-white/50"
-                }`}
-              />
-            ))}
-          </div>
+          <>
+            <button
+              type="button"
+              onClick={() => setMidIndex((prev) => (prev - 1 + midSlides.length) % midSlides.length)}
+              aria-label="Banner medio anterior"
+              className="touch-manipulation absolute left-1.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMidIndex((prev) => (prev + 1) % midSlides.length)}
+              aria-label="Siguiente banner medio"
+              className="touch-manipulation absolute right-1.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <div className="absolute bottom-1.5 right-2.5 z-10 flex items-center gap-1 bg-black/40 px-2 py-0.5 rounded-full">
+              {midSlides.map((s, idx) => (
+                <button
+                  key={s._id || idx}
+                  type="button"
+                  onClick={() => setMidIndex(idx)}
+                  aria-label={`Banner medio ${idx + 1}`}
+                  aria-current={idx === midIndex % midSlides.length ? "true" : undefined}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    idx === midIndex % midSlides.length ? "w-4 bg-white" : "w-1.5 bg-white/50"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
         )}
       </div>
 

@@ -82,7 +82,10 @@ export default async function Home() {
           </div>
 
           <MainCategoriesSection categories={data.categories} dealTiles={data.dealTiles} homeSettings={data.homeSettings} />
-          <DewaltPowerstackBanner banner={data.promoBanners?.find((b: any) => b._id === "promo-banner-dewalt-powerstack")} />
+          <DewaltPowerstackBanner
+            banner={data.promoBanners?.find((b: any) => b._id === "promo-banner-dewalt-powerstack")}
+            banners={data.promoBanners}
+          />
           <RedMarqueeBar uiConfig={data.uiConfig} />
           <VideoSection
             data={data.videoSection}
@@ -98,7 +101,10 @@ export default async function Home() {
             products={bestSellers.length ? bestSellers : allProducts}
             backgroundBanner={data.promoBanners?.find((b: any) => b._id === "promo-banner-mas-vendidos-bg")}
           />
-          <TechnicalServiceBanner banner={data.promoBanners?.find((b: any) => b._id === "promo-banner-servicio-tecnico")} />
+          <TechnicalServiceBanner
+            banner={data.promoBanners?.find((b: any) => b._id === "promo-banner-servicio-tecnico")}
+            banners={data.promoBanners}
+          />
           <ExclusivePromosSection
             banners={data.promoBanners}
             title={data.homeSettings?.exclusivePromosTitle}
@@ -170,7 +176,10 @@ export default async function Home() {
           <MainCategoriesSection categories={data.categories} dealTiles={data.dealTiles} homeSettings={data.homeSettings} />
 
           {/* ── IMAGE 1: Full-Width DeWalt Powerstack Banner ── */}
-          <DewaltPowerstackBanner banner={data.promoBanners?.find((b: any) => b._id === "promo-banner-dewalt-powerstack")} />
+          <DewaltPowerstackBanner
+            banner={data.promoBanners?.find((b: any) => b._id === "promo-banner-dewalt-powerstack")}
+            banners={data.promoBanners}
+          />
 
           {/* ── IMAGE 1: Red Moving Marquee (Envíos a todo el Perú) ── */}
           <RedMarqueeBar uiConfig={data.uiConfig} />
@@ -196,7 +205,10 @@ export default async function Home() {
           />
 
           {/* ── IMAGE 2: Servicio Técnico de Tus Marcas Favoritas ── */}
-          <TechnicalServiceBanner banner={data.promoBanners?.find((b: any) => b._id === "promo-banner-servicio-tecnico")} />
+          <TechnicalServiceBanner
+            banner={data.promoBanners?.find((b: any) => b._id === "promo-banner-servicio-tecnico")}
+            banners={data.promoBanners}
+          />
 
           {/* ── IMAGE 3: Promociones Exclusivas (50/50 + Hot Sale Cocina) ── */}
           <ExclusivePromosSection

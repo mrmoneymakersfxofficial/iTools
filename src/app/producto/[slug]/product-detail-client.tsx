@@ -44,6 +44,8 @@ import { sectionId } from "@/hooks/useSectionDeepLinking";
 import { urlFor } from "@/sanity/image";
 import { formatPrice } from "@/lib/format";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
+import { findSanityBrand, resolveBrandBgColor } from "@/lib/constants/brands";
+import { resolveTechnicalSheet } from "@/lib/drive-pdf";
 
 const PRODUCT_FALLBACK_IMAGES: Record<string, string> = {
   "super-combo-inicio-tio-cheng": "/products/dongcheng-combo.webp",
@@ -78,6 +80,7 @@ interface ResolvedBrand {
   name: string;
   slug: string;
   logoUrl: string | null;
+  bgColor?: string;
 }
 
 const KNOWN_BRANDS_MAP: Array<{ name: string; slug: string; match: RegExp }> = [
@@ -105,34 +108,47 @@ const KNOWN_BRANDS_MAP: Array<{ name: string; slug: string; match: RegExp }> = [
 function resolveProductBrand(product: Product): ResolvedBrand {
   const customLogoUrl = (product as any).brandLogo?.asset?.url || null;
   const rawBrand: any = product.brand;
+  const allBrands: any[] = Array.isArray((product as any).allBrands) ? (product as any).allBrands : [];
+  const brandColors: any[] = Array.isArray((product as any).brandColors) ? (product as any).brandColors : [];
+
   const sanityBrandSlug = (typeof rawBrand?.slug === "string" ? rawBrand.slug : rawBrand?.slug?.current) || "";
   const sanityBrandName = rawBrand?.name || "";
-  const sanityBrandLogo = rawBrand?.logo?.asset?.url || (typeof rawBrand?.logo === "string" ? rawBrand.logo : null);
 
-  if (sanityBrandSlug || sanityBrandName) {
-    const slug = sanityBrandSlug || sanityBrandName.toLowerCase().replace(/\s+/g, "-");
-    return {
-      name: sanityBrandName || "Marca Oficial",
-      slug,
-      logoUrl: customLogoUrl || sanityBrandLogo || `/brands/${slug}.webp`,
-    };
-  }
+  let detectedSlug = sanityBrandSlug || (sanityBrandName ? sanityBrandName.toLowerCase().replace(/\s+/g, "-") : "");
+  let detectedName = sanityBrandName;
 
-  const searchStr = `${product.name || ""} ${product.sku || ""}`;
-  for (const item of KNOWN_BRANDS_MAP) {
-    if (item.match.test(searchStr)) {
-      return {
-        name: item.name,
-        slug: item.slug,
-        logoUrl: customLogoUrl || `/brands/${item.slug}.webp`,
-      };
+  if (!detectedSlug) {
+    const searchStr = `${product.name || ""} ${product.sku || ""}`;
+    for (const item of KNOWN_BRANDS_MAP) {
+      if (item.match.test(searchStr)) {
+        detectedSlug = item.slug;
+        detectedName = item.name;
+        break;
+      }
     }
   }
 
+  const matchedShowcase = detectedSlug ? findSanityBrand(allBrands, detectedSlug) : undefined;
+  const mobileLogo = rawBrand?.logoMobile?.asset?.url || matchedShowcase?.logoMobile?.asset?.url || null;
+  const desktopLogo = rawBrand?.logo?.asset?.url || matchedShowcase?.logo?.asset?.url || null;
+  const bgColor = detectedSlug
+    ? resolveBrandBgColor(detectedSlug, brandColors, rawBrand?.bgColor || matchedShowcase?.bgColor)
+    : undefined;
+
+  if (detectedSlug) {
+    return {
+      name: detectedName || "Marca Oficial",
+      slug: detectedSlug,
+      logoUrl: mobileLogo || customLogoUrl || desktopLogo || `/brands/transparent/${detectedSlug}.svg`,
+      bgColor,
+    };
+  }
+
   return {
-    name: sanityBrandName || "iTools",
-    slug: sanityBrandSlug || "itools",
-    logoUrl: customLogoUrl || (sanityBrandSlug ? `/brands/${sanityBrandSlug}.webp` : null),
+    name: "iTools",
+    slug: "itools",
+    logoUrl: customLogoUrl,
+    bgColor: undefined,
   };
 }
 
@@ -190,6 +206,42 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
+  const [showDrivePreview, setShowDrivePreview] = useState(false);
+  const thumbScrollRef = useRef<HTMLDivElement>(null);
+  const imageSwipeStartX = useRef<number | null>(null);
+
+  const galleryImages = (() => {
+    interface SanityImageLike {
+      _ref?: string;
+      asset?: { _id?: string; _ref?: string; url?: string };
+    }
+    const getImageKey = (item: unknown): string => {
+      if (typeof item === "string") return item;
+      if (item && typeof item === "object") {
+        const obj = item as SanityImageLike;
+        return obj.asset?._id || obj.asset?._ref || obj.asset?.url || obj._ref || "";
+      }
+      return "";
+    };
+
+    const rawList: unknown[] = [
+      product.image,
+      ...(Array.isArray(product.images) ? product.images : []),
+    ];
+    const seen = new Set<string>();
+    const unique: unknown[] = [];
+    for (const item of rawList) {
+      const key = getImageKey(item);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      unique.push(item);
+    }
+    return unique;
+  })();
+
+  const scrollThumbnails = (direction: "left" | "right") => {
+    thumbScrollRef.current?.scrollBy({ left: direction === "left" ? -180 : 180, behavior: "smooth" });
+  };
 
   const getDeliveryDateText = () => {
     const d = new Date();
@@ -297,19 +349,44 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
 
         {/* ── Section: Product Overview ── */}
         <section data-section={product.name} data-sanity-doc="product">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-            {/* LEFT: Image */}
-            <div className="bg-white dark:bg-[#111111] rounded-xl border border-border dark:border-[#333] p-4 lg:p-6">
-              <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 lg:items-start">
+            {/* LEFT: Square Image Card + Clean Horizontal Thumbnail Strip */}
+            <div className="flex flex-col gap-3">
+              <div className="bg-white dark:bg-[#111111] rounded-xl border border-border dark:border-[#333] p-4 sm:p-5">
                 <div
                   {...getSanityAttr(productIdentifier, "product", "image")}
-                  onMouseEnter={() => setIsZoomed(true)}
+                  onMouseEnter={(e) => {
+                    if (typeof window !== "undefined" && window.matchMedia?.("(hover: hover)").matches) {
+                      setIsZoomed(true);
+                      handleMouseMove(e);
+                    }
+                  }}
                   onMouseLeave={() => setIsZoomed(false)}
-                  onMouseMove={handleMouseMove}
-                  className="relative aspect-square bg-surface rounded-lg flex items-center justify-center overflow-hidden cursor-crosshair group/zoom select-none"
+                  onMouseMove={(e) => {
+                    if (isZoomed) handleMouseMove(e);
+                  }}
+                  onTouchStart={(e) => {
+                    imageSwipeStartX.current = e.touches[0].clientX;
+                  }}
+                  onTouchEnd={(e) => {
+                    if (imageSwipeStartX.current === null || galleryImages.length <= 1) {
+                      imageSwipeStartX.current = null;
+                      return;
+                    }
+                    const delta = e.changedTouches[0].clientX - imageSwipeStartX.current;
+                    imageSwipeStartX.current = null;
+                    if (Math.abs(delta) >= 40) {
+                      setActiveImageIndex((prev) =>
+                        delta < 0
+                          ? (prev + 1) % galleryImages.length
+                          : (prev - 1 + galleryImages.length) % galleryImages.length
+                      );
+                    }
+                  }}
+                  className="relative aspect-square bg-white dark:bg-[#161616] rounded-lg flex items-center justify-center overflow-hidden cursor-crosshair group/zoom select-none touch-pan-y overscroll-x-contain"
                 >
                   {(() => {
-                    const activeImg = product.images?.[activeImageIndex] || product.images?.[0] || product.image;
+                    const activeImg = galleryImages[activeImageIndex] || galleryImages[0] || product.image;
                     const src = safeUrlFor(activeImg, 1200, 1200) || PRODUCT_FALLBACK_IMAGES[product.slug] || "";
                     return src ? (
                       <img
@@ -337,7 +414,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                     );
                   })()}
 
-                  <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10 pointer-events-none">
+                  <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-10 pointer-events-none">
                     {discount > 0 && (
                       <Badge className="bg-itools-red text-white border-0 text-sm px-2.5 py-1">
                         -{discount}% OFF
@@ -352,41 +429,66 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                   <button
                     type="button"
                     onClick={() => toggleItem(productIdentifier)}
-                    className="absolute top-3 right-3 z-10 h-10 w-10 rounded-full bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:bg-white dark:hover:bg-[#222] transition-colors"
+                    aria-label={wishlisted ? "Quitar de favoritos" : "Agregar a favoritos"}
+                    className="absolute top-2.5 right-2.5 z-10 h-10 w-10 rounded-full bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:bg-white dark:hover:bg-[#222] transition-colors"
                   >
                     <Heart className={`h-5 w-5 transition-colors ${wishlisted ? "fill-itools-red text-itools-red" : "text-gray-400"}`} />
                   </button>
 
                   {/* Zoom indicator helper */}
-                  <div className="absolute bottom-3 right-3 z-10 bg-black/65 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full pointer-events-none opacity-70 group-hover/zoom:opacity-100 transition-opacity flex items-center gap-1.5 shadow-md">
+                  <div className="hidden sm:flex absolute bottom-2.5 right-2.5 z-10 bg-black/65 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full pointer-events-none opacity-75 group-hover/zoom:opacity-100 transition-opacity items-center gap-1.5 shadow-md">
                     <ZoomIn className="w-3.5 h-3.5 text-white" />
                     <span>Pasa el mouse para Zoom</span>
                   </div>
                 </div>
-                {product.images && product.images.filter((img: any) => img?.asset).length > 1 && (
-                  <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-                    {product.images.filter((img: any) => img?.asset).map((img: any, idx: number) => {
-                      const thumbSrc = safeUrlFor(img, 150);
+              </div>
+
+              {galleryImages.length > 1 && (
+                <div className="relative flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => scrollThumbnails("left")}
+                    aria-label="Imágenes anteriores"
+                    className="w-7 h-7 rounded-full bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#333] shadow-xs flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#252525] shrink-0 cursor-pointer"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <div ref={thumbScrollRef} className="flex gap-2 overflow-x-auto scrollbar-hide py-1 flex-1">
+                    {galleryImages.map((img: any, idx: number) => {
+                      const thumbSrc = safeUrlFor(img, 180);
                       if (!thumbSrc) return null;
                       return (
                         <button
                           key={idx}
+                          type="button"
                           onClick={() => setActiveImageIndex(idx)}
-                          className={`relative w-20 h-20 shrink-0 rounded-md overflow-hidden border-2 transition-colors ${
-                            activeImageIndex === idx ? "border-itools-blue" : "border-transparent hover:border-gray-300 dark:hover:border-gray-600"
+                          aria-label={`Ver imagen ${idx + 1} de ${galleryImages.length}`}
+                          aria-current={activeImageIndex === idx ? "true" : undefined}
+                          className={`relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg overflow-hidden border-2 bg-white p-1 transition-all cursor-pointer ${
+                            activeImageIndex === idx
+                              ? "border-[#0056D2] ring-1 ring-[#0056D2]"
+                              : "border-gray-200 dark:border-[#333] hover:border-gray-400 dark:hover:border-gray-500"
                           }`}
                         >
                           <img
                             src={thumbSrc}
                             alt={`${product.name} - Imagen ${idx + 1}`}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain"
                           />
                         </button>
                       );
                     })}
                   </div>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => scrollThumbnails("right")}
+                    aria-label="Siguientes imágenes"
+                    className="w-7 h-7 rounded-full bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#333] shadow-xs flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#252525] shrink-0 cursor-pointer"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* RIGHT: Product Info — Exact Image 3 Layout */}
@@ -452,25 +554,35 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                       </div>
                     </div>
 
-                    {/* Brand Logo Box on Right (Image 3) */}
+                    {/* Brand Logo Box on Right (Image 6: HEX Background + Larger Mobile Logo) */}
                     {brand.slug && (
                       <Link
                         {...getSanityAttr(productIdentifier, "product", "brandLogo")}
                         href={`/marca/${brand.slug}`}
                         title={`Ver todo el catálogo de ${brand.name}`}
-                        className="w-28 sm:w-32 h-28 sm:h-32 rounded-2xl border border-gray-200 dark:border-[#333] p-3 flex items-center justify-center bg-white dark:bg-[#1A1A1A] shadow-xs hover:border-[#0056D2] hover:shadow-md transition-all shrink-0 group"
+                        style={brand.bgColor ? { backgroundColor: brand.bgColor } : undefined}
+                        className="w-28 sm:w-32 h-28 sm:h-32 rounded-2xl border border-black/10 dark:border-white/10 p-2.5 flex items-center justify-center bg-white dark:bg-[#1A1A1A] shadow-xs hover:shadow-md hover:scale-[1.02] transition-all shrink-0 group overflow-hidden"
                       >
                         {brand.logoUrl ? (
                           <img
                             src={brand.logoUrl}
                             alt={brand.name}
-                            className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
+                            className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                             onError={(e) => {
-                              (e.target as HTMLElement).style.display = "none";
+                              const img = e.currentTarget;
+                              if (!img.dataset.triedSvg) {
+                                img.dataset.triedSvg = "1";
+                                img.src = `/brands/${brand.slug}.svg`;
+                              } else if (!img.dataset.triedWebp) {
+                                img.dataset.triedWebp = "1";
+                                img.src = `/brands/${brand.slug}.webp`;
+                              } else {
+                                img.style.display = "none";
+                              }
                             }}
                           />
                         ) : (
-                          <span className="text-sm font-black uppercase text-[#1A1A1A] dark:text-white group-hover:text-[#0056D2]">
+                          <span className="text-sm font-black uppercase text-white drop-shadow-xs">
                             {brand.name}
                           </span>
                         )}
@@ -479,13 +591,6 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                   </div>
                 );
               })()}
-
-              {/* Short Description */}
-              {product.shortDescription && (
-                <p {...getSanityAttr(productIdentifier, "product", "shortDescription")} className="text-xs sm:text-sm text-muted-foreground leading-relaxed pt-1">
-                  {product.shortDescription}
-                </p>
-              )}
 
               {/* Disponibilidad en Tiendas Físicas / Sucursales (OBSERVACIONES 2 - Pág 1: solo Tienda Principal y Sucursal Alisos, una debajo de la otra) */}
               {(() => {
@@ -1045,53 +1150,89 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
               </div>
             )}
 
-            {/* 6. Ficha Técnica */}
-            {activeTab === "datasheet" && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-bold text-foreground mb-3 flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#0056D2]" />
-                  Ficha Técnica Oficial del Producto
-                </h3>
-                <div className="border border-border dark:border-[#262626] rounded-2xl p-6 sm:p-8 bg-surface dark:bg-[#181818] flex flex-col sm:flex-row items-center justify-between gap-6">
-                  <div className="flex items-center gap-4 text-left w-full sm:w-auto">
-                    <div className="w-16 h-16 rounded-2xl bg-red-100 dark:bg-red-950/40 text-[#D1001C] flex items-center justify-center shrink-0">
-                      <FileDown className="h-8 w-8" />
+            {/* 6. Ficha Técnica (Vinculable con Google Drive o PDF) */}
+            {activeTab === "datasheet" && (() => {
+              const sheet = resolveTechnicalSheet((product as any).technicalSheetUrl, product.sku);
+              return (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-bold text-foreground mb-3 flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#0056D2]" />
+                    Ficha Técnica Oficial del Producto
+                  </h3>
+                  <div className="border border-border dark:border-[#262626] rounded-2xl p-6 sm:p-8 bg-surface dark:bg-[#181818] flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div className="flex items-center gap-4 text-left w-full sm:w-auto">
+                      <div className="w-16 h-16 rounded-2xl bg-red-100 dark:bg-red-950/40 text-[#D1001C] flex items-center justify-center shrink-0">
+                        <FileDown className="h-8 w-8" />
+                      </div>
+                      <div>
+                        <h4 className="text-base font-bold text-foreground mb-1">
+                          Ficha Técnica Oficial — {product.name}
+                        </h4>
+                        <p className="text-xs text-muted-foreground">
+                          Documento PDF con todas las especificaciones, diagramas y recomendaciones técnicas oficiales.
+                        </p>
+                        <p className="text-[11px] text-muted-foreground/70 mt-1">
+                          SKU: {product.sku} &bull; Idioma: Español &bull; Formato: PDF
+                          {sheet.isGoogleDrive && " • Google Drive Vinculado"}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="text-base font-bold text-foreground mb-1">
-                        Ficha Técnica Oficial — {product.name}
-                      </h4>
-                      <p className="text-xs text-muted-foreground">
-                        Documento PDF con todas las especificaciones, diagramas y recomendaciones técnicas oficiales.
-                      </p>
-                      <p className="text-[11px] text-muted-foreground/70 mt-1">
-                        SKU: {product.sku} &bull; Idioma: Español &bull; Formato: PDF
-                      </p>
+
+                    <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto shrink-0">
+                      <a
+                        href={sheet.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-[#D1001C] text-white hover:bg-[#b00018] transition-colors shadow-sm"
+                      >
+                        <FileDown className="h-4 w-4" />
+                        Descargar PDF
+                      </a>
+                      {sheet.isGoogleDrive ? (
+                        <button
+                          type="button"
+                          onClick={() => setShowDrivePreview((v) => !v)}
+                          className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium border border-border hover:bg-black/5 dark:hover:bg-white/5 text-foreground transition-colors cursor-pointer"
+                        >
+                          {showDrivePreview ? "Ocultar Vista Previa" : "Ver Ficha en Línea"}
+                        </button>
+                      ) : (
+                        <a
+                          href={sheet.previewUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium border border-border hover:bg-black/5 dark:hover:bg-white/5 text-foreground transition-colors"
+                        >
+                          Imprimir Ficha
+                        </a>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto shrink-0">
-                    <a
-                      href={(product as any).technicalSheetUrl || `/api/pdf/ficha-tecnica?sku=${product.sku}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-[#D1001C] text-white hover:bg-[#b00018] transition-colors shadow-sm"
-                    >
-                      <FileDown className="h-4 w-4" />
-                      Descargar PDF
-                    </a>
-                    <a
-                      href={`/api/pdf/ficha-tecnica?sku=${product.sku}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium border border-border hover:bg-black/5 dark:hover:bg-white/5 text-foreground transition-colors"
-                    >
-                      Imprimir Ficha
-                    </a>
-                  </div>
+                  {sheet.isGoogleDrive && showDrivePreview && (
+                    <div className="rounded-2xl overflow-hidden border border-border dark:border-[#262626] bg-white dark:bg-[#111] shadow-sm">
+                      <div className="flex items-center justify-between px-4 py-2.5 border-b border-border dark:border-[#262626] bg-surface/60 dark:bg-[#181818]">
+                        <span className="text-xs font-bold text-foreground">Vista previa — Google Drive</span>
+                        <a
+                          href={sheet.previewUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-semibold text-[#0056D2] hover:underline"
+                        >
+                          Abrir en nueva pestaña
+                        </a>
+                      </div>
+                      <iframe
+                        src={sheet.previewUrl}
+                        title={`Ficha Técnica ${product.name}`}
+                        className="w-full h-[540px] border-0"
+                        allow="autoplay"
+                      />
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Video Demostrativo */}
             {activeTab === "video" && (product as any).videoUrl && (

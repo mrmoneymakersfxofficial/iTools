@@ -185,9 +185,9 @@ export default defineType({
     }),
     defineField({
       name: "technicalSheetUrl",
-      title: "Ficha Técnica (PDF URL)",
+      title: "Ficha Técnica (Enlace Google Drive o PDF)",
       type: "url",
-      description: "URL del PDF de ficha técnica. Puede ser un enlace externo o generado automáticamente.",
+      description: "Pega el enlace compartido de Google Drive (ej: https://drive.google.com/file/d/.../view) o una URL directa de PDF. Se vinculará automáticamente para descarga y vista previa.",
     }),
     defineField({
       name: "videoUrl",

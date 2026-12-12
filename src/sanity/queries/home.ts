@@ -442,5 +442,15 @@ export const homePageQuery = `{
   "footerConfig": ${footerConfigQuery},
   "packoutComponents": ${packoutComponentsQuery},
   "featuredReviews": ${featuredReviewsQuery},
-  "uiConfig": *[_type == "uiConfig"][0]
+  "uiConfig": *[_type == "uiConfig"][0] {
+    ...,
+    aiAssistantIcon { asset-> { url } },
+    marqueeBtn1Icon { asset-> { url } },
+    marqueeBtn2Icon { asset-> { url } },
+    marqueeBtn3Icon { asset-> { url } },
+    marqueeBtn4Icon { asset-> { url } },
+    marqueeBtn5Icon { asset-> { url } },
+    marqueeBtn6Icon { asset-> { url } },
+    marqueeBtn7Icon { asset-> { url } }
+  }
 }`;
