@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
+import { PanoramicBannerSlider, collectBannerSlides } from "@/components/home/PanoramicBannerSlider";
 
 interface ExclusivePromosSectionProps {
   banners?: any[];
@@ -13,10 +13,10 @@ export function ExclusivePromosSection({ banners, title }: ExclusivePromosSectio
   const b1 = banners?.find((b: any) => b._id === "promo-banner-exclusiva-1");
   const b2 = banners?.find((b: any) => b._id === "promo-banner-exclusiva-2");
   const b3 = banners?.find((b: any) => b._id === "promo-banner-hotsale-cocina");
+  const bottomPromoSlides = collectBannerSlides(banners, ["promo-banner-hotsale-cocina"], "exclusivePromosBottom", b3);
 
   const attr1 = getSanityAttr(b1?._id || "promo-banner-exclusiva-1", "promoBanner", "image");
   const attr2 = getSanityAttr(b2?._id || "promo-banner-exclusiva-2", "promoBanner", "image");
-  const attr3 = getSanityAttr(b3?._id || "promo-banner-hotsale-cocina", "promoBanner", "image");
   const titleAttr = getSanityAttr("homeSettings", "homeSettings", "exclusivePromosTitle");
 
   return (
@@ -79,28 +79,18 @@ export function ExclusivePromosSection({ banners, title }: ExclusivePromosSectio
           </Link>
         </div>
 
-        {/* Full-width Hot Sale Empotrables Cocina Banner */}
-        <Link
-          href={b3?.link || "/categoria/ferreteria-general"}
-          {...attr3}
-          className={`group relative block w-full ${
-            b3?.imageMobile?.asset?.url ? "aspect-[4/3] sm:aspect-auto sm:h-[150px] md:h-[175px]" : "h-[120px] sm:h-[150px] md:h-[175px]"
-          } rounded-xl overflow-hidden shadow-sm border border-[#E0E0E0] dark:border-[#333] transition-transform duration-300 hover:scale-[1.005]`}
-        >
-          <picture className="w-full h-full block">
-            {b3?.imageMobile?.asset?.url && (
-              <source
-                media="(max-width: 640px)"
-                srcSet={b3.imageMobile.asset.url}
-              />
-            )}
-            <img
-              src={b3?.image?.asset?.url || "/banners/sections/hotsale-cocina.webp"}
-              alt={b3?.title || "Hot Sale Hasta 40% Empotrables de Cocina"}
-              className="w-full h-full object-cover"
-            />
-          </picture>
-        </Link>
+        {/* Full-width Horizontal Promotional Slider */}
+        <PanoramicBannerSlider
+          slides={bottomPromoSlides}
+          defaultId="promo-banner-hotsale-cocina"
+          defaultAlt="Hot Sale Hasta 40% Empotrables de Cocina"
+          defaultLink="/categoria/ferreteria-general"
+          defaultImage="/banners/sections/hotsale-cocina.webp"
+          desktopHeightClass="sm:h-[150px] md:h-[175px]"
+          mobileAspectClass="aspect-[4/3]"
+          mobileFixedHeightClass="h-[120px]"
+          ariaLabel="Sliders de Promociones Exclusivas"
+        />
       </div>
     </section>
   );

@@ -160,8 +160,8 @@ function safeUrlFor(img: any, width: number, height?: number): string {
   if (img?.url && typeof img.url === "string") return img.url;
   try {
     if (img?.asset?._ref || img?._ref || img?.asset?._id) {
-      const builder = urlFor(img).width(width).format("webp");
-      return height ? builder.height(height).url() : builder.url();
+      const builder = urlFor(img).width(width).fit("max").format("webp");
+      return builder.url();
     }
   } catch {}
   return "";

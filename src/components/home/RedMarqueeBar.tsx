@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 import { normalizeHexColor } from "@/lib/constants/brands";
-import { MarqueeButtonIcon, type MarqueeIconKey } from "@/components/home/MarqueeIcon";
+import { MarqueeButtonIcon } from "@/components/home/MarqueeIcon";
+import type { MarqueeIconKey } from "@/lib/constants/marquee";
 
 interface MarqueeUiConfig {
   marqueeBgColor?: string;

@@ -1,5 +1,5 @@
 import { defineType, defineField } from "sanity";
-import { MARQUEE_ICON_OPTIONS } from "@/components/home/MarqueeIcon";
+import { MARQUEE_ICON_OPTIONS } from "@/lib/constants/marquee";
 
 const MARQUEE_DEFAULTS = [
   { num: 1, label: "", text: "¡¡ ENVIOS A TODO EL PERÚ !!", link: "/buscar?q=envios", icon: "plane" },

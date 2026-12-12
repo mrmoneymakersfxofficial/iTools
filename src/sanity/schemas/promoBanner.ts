@@ -14,6 +14,7 @@ export default defineType({
         list: [
           { title: "Franja Horizontal 1 (DeWalt Powerstack / Baterías)", value: "dewaltPowerstack" },
           { title: "Franja Horizontal 2 (Servicio Técnico Oficial)", value: "technicalService" },
+          { title: "Promociones Exclusivas — Slider Horizontal Inferior", value: "exclusivePromosBottom" },
           { title: "Favoritos de los Profesionales (Slider SATA / Dremel)", value: "sataFavorites" },
           { title: "Equipa tu Taller — Slider Panorámico Superior", value: "equipWorkshopTop" },
           { title: "¿Por Qué Comprar en iTools? — Slider Panorámico Superior", value: "whyBuyTop" },

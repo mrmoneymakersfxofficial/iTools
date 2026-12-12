@@ -5,7 +5,7 @@ export interface ResolvedTechnicalSheet {
   previewUrl: string;
 }
 
-const DRIVE_FILE_REGEX = /\/file\/d\/([a-zA-Z0-9_-]+)/;
+const DRIVE_FILE_REGEX = /\/d\/([a-zA-Z0-9_-]+)/;
 const DRIVE_PARAM_REGEX = /[?&]id=([a-zA-Z0-9_-]+)/;
 
 export function extractGoogleDriveFileId(url?: string | null): string | null {
