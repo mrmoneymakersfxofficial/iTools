@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { createExtraSlidesField } from "./sharedBannerFields";
 
 export default defineType({
   name: "brandPromoSlide",
@@ -28,6 +29,7 @@ export default defineType({
       type: "string",
       description: "URL o ruta de destino al hacer click en el banner (ej: /producto/kit-combinado-de-4-herramientas o /marca/milwaukee). Si se deja vacío, redirigirá a la marca.",
     }),
+    createExtraSlidesField("1200 x 88 px (Desktop) y 750 x 200 px (Móvil)"),
     defineField({ name: "order", title: "Orden", type: "number", validation: (r) => r.required().min(0) }),
     defineField({ name: "isActive", title: "Activo", type: "boolean", initialValue: true }),
   ],

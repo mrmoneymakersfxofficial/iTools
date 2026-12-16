@@ -60,18 +60,44 @@ export const structure: StructureResolver = (S) =>
                     .filter('_type == "promoBanner" && _id in ["promo-banner-hero-rotomartillo", "promo-banner-hero-electricista"]')
                 ),
               S.listItem()
-                .title("Promociones Exclusivas (3 Banners)")
+                .title("Franja Horizontal 1 — DeWalt Powerstack (Sliders)")
+                .child(
+                  S.documentList()
+                    .title("Franja Horizontal 1 — DeWalt Powerstack")
+                    .schemaType("promoBanner")
+                    .filter('_type == "promoBanner" && (_id == "promo-banner-dewalt-powerstack" || section == "dewaltPowerstack")')
+                ),
+              S.listItem()
+                .title("Franja Horizontal 2 — Servicio Técnico (Sliders)")
+                .child(
+                  S.documentList()
+                    .title("Franja Horizontal 2 — Servicio Técnico")
+                    .schemaType("promoBanner")
+                    .filter('_type == "promoBanner" && (_id == "promo-banner-servicio-tecnico" || section == "technicalService")')
+                ),
+              S.listItem()
+                .title("Promociones Exclusivas (Banners y Sliders)")
                 .child(
                   S.documentList()
                     .title("Promociones Exclusivas")
-                    .filter('_type == "promoBanner" && _id in ["promo-banner-exclusiva-1", "promo-banner-exclusiva-2", "promo-banner-hotsale-cocina"]')
+                    .schemaType("promoBanner")
+                    .filter('_type == "promoBanner" && (_id in ["promo-banner-exclusiva-1", "promo-banner-exclusiva-2", "promo-banner-hotsale-cocina"] || section in ["exclusivePromos", "exclusivePromosBottom"])')
                 ),
               S.listItem()
-                .title("Equipa Tu Taller (4 Banners)")
+                .title("Equipa Tu Taller (Banners y Sliders)")
                 .child(
                   S.documentList()
                     .title("Equipa Tu Taller")
-                    .filter('_type == "promoBanner" && _id in ["promo-banner-taller-autostyle", "promo-banner-total-530w", "promo-banner-taller-card2", "promo-banner-taller-card3"]')
+                    .schemaType("promoBanner")
+                    .filter('_type == "promoBanner" && (_id in ["promo-banner-taller-autostyle", "promo-banner-total-530w", "promo-banner-taller-card2", "promo-banner-taller-card3"] || section in ["equipWorkshop", "equipWorkshopTop"])')
+                ),
+              S.listItem()
+                .title("¿Por Qué Comprar en iTools? (Banners y Sliders)")
+                .child(
+                  S.documentList()
+                    .title("¿Por Qué Comprar en iTools?")
+                    .schemaType("promoBanner")
+                    .filter('_type == "promoBanner" && (_id in ["promo-banner-why-equipos", "promo-banner-why-dewalt", "promo-banner-why-makita", "promo-banner-why-metabo"] || section == "whyBuyTop")')
                 ),
               S.listItem()
                 .title("Ofertas Para Profesionales (2 Banners)")

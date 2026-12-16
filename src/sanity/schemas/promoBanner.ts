@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { createExtraSlidesField } from "./sharedBannerFields";
 
 export default defineType({
   name: "promoBanner",
@@ -45,6 +46,7 @@ export default defineType({
       options: { hotspot: true },
       description: "📐 Imagen adaptada para móviles (ej: 750 x 600 px o 800 x 800 px). Si se sube una imagen aquí, se mostrará en dispositivos móviles evitando que la versión horizontal se distorsione o corte (igual que en Bsale).",
     }),
+    createExtraSlidesField("1440 x 220 px para franjas horizontales"),
     defineField({ name: "order", title: "Orden", type: "number", initialValue: 10, validation: (r) => r.required().min(0) }),
     defineField({ name: "isActive", title: "Activo", type: "boolean", initialValue: true }),
   ],

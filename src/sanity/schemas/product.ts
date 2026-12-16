@@ -29,10 +29,16 @@ export default defineType({
     }),
     defineField({
       name: "brandLogo",
-      title: "Logo de Marca (Personalizado / CMS)",
+      title: "Logo de Marca (Subida Manual / Personalizado)",
       type: "image",
       options: { hotspot: true },
-      description: "Logo de la marca visible en la tarjeta derecha del producto. 📐 Resolución recomendada: 120 x 50 px (PNG transparente o SVG). Si no se sube, se tomará automáticamente de la marca asociada.",
+      description: "Sube manualmente aquí el logotipo de la marca para este producto (útil para marcas nuevas o logotipos personalizados). Si se deja vacío, usa automáticamente el logo de la marca asociada.",
+    }),
+    defineField({
+      name: "brandBgColor",
+      title: "Color de Fondo HEX del Logo de Marca (Opcional)",
+      type: "string",
+      description: "Código HEX opcional para el recuadro del logotipo en este producto (ej: #DB001A, #003B70, #FFFFFF). Si se deja vacío, toma el color configurado en la marca.",
     }),
     defineField({
       name: "category",

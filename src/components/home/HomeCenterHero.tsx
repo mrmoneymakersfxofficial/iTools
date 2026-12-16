@@ -5,6 +5,14 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 
+interface ExtraBannerSlide {
+  _key?: string;
+  title?: string;
+  link?: string;
+  image?: { asset?: { url?: string } };
+  imageMobile?: { asset?: { url?: string } };
+}
+
 interface BannerSlide {
   _id?: string;
   _type?: string;
@@ -14,6 +22,33 @@ interface BannerSlide {
   link?: string;
   image?: { asset?: { url?: string } };
   imageMobile?: { asset?: { url?: string } };
+  extraSlides?: ExtraBannerSlide[];
+}
+
+function expandBannerSlides(slides?: BannerSlide[]): BannerSlide[] {
+  const expanded: BannerSlide[] = [];
+  for (const slide of slides || []) {
+    if (slide?.image?.asset?.url || slide?.imageMobile?.asset?.url) {
+      expanded.push(slide);
+    }
+    if (Array.isArray(slide?.extraSlides)) {
+      for (const extra of slide.extraSlides) {
+        if (extra?.image?.asset?.url || extra?.imageMobile?.asset?.url) {
+          expanded.push({
+            _id: slide._id,
+            _type: slide._type,
+            title: extra.title || slide.title,
+            brandName: slide.brandName,
+            brandSlug: slide.brandSlug,
+            link: extra.link || slide.link,
+            image: extra.image,
+            imageMobile: extra.imageMobile,
+          });
+        }
+      }
+    }
+  }
+  return expanded;
 }
 
 interface HomeCenterHeroProps {
@@ -44,9 +79,7 @@ export function HomeCenterHero({
   brandPromoBanners,
   promoBanners,
 }: HomeCenterHeroProps) {
-  const validHeroSlides = (heroBanners || []).filter(
-    (b) => b?.image?.asset?.url || b?.imageMobile?.asset?.url
-  );
+  const validHeroSlides = expandBannerSlides(heroBanners);
   const topSlides: BannerSlide[] =
     validHeroSlides.length > 0
       ? validHeroSlides
@@ -60,9 +93,7 @@ export function HomeCenterHero({
           },
         ];
 
-  const validMidSlides = (brandPromoBanners || []).filter(
-    (b) => b?.image?.asset?.url || b?.imageMobile?.asset?.url
-  );
+  const validMidSlides = expandBannerSlides(brandPromoBanners);
   const midSlides: BannerSlide[] =
     validMidSlides.length > 0
       ? validMidSlides

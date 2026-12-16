@@ -44,7 +44,7 @@ import { sectionId } from "@/hooks/useSectionDeepLinking";
 import { urlFor } from "@/sanity/image";
 import { formatPrice } from "@/lib/format";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
-import { findSanityBrand, resolveBrandBgColor } from "@/lib/constants/brands";
+import { findSanityBrand, normalizeHexColor, resolveBrandBgColor } from "@/lib/constants/brands";
 import { resolveTechnicalSheet } from "@/lib/drive-pdf";
 
 const PRODUCT_FALLBACK_IMAGES: Record<string, string> = {
@@ -107,6 +107,7 @@ const KNOWN_BRANDS_MAP: Array<{ name: string; slug: string; match: RegExp }> = [
 
 function resolveProductBrand(product: Product): ResolvedBrand {
   const customLogoUrl = (product as any).brandLogo?.asset?.url || null;
+  const customBgColor = normalizeHexColor((product as any).brandBgColor);
   const rawBrand: any = product.brand;
   const allBrands: any[] = Array.isArray((product as any).allBrands) ? (product as any).allBrands : [];
   const brandColors: any[] = Array.isArray((product as any).brandColors) ? (product as any).brandColors : [];
@@ -117,8 +118,8 @@ function resolveProductBrand(product: Product): ResolvedBrand {
   let detectedSlug = sanityBrandSlug || (sanityBrandName ? sanityBrandName.toLowerCase().replace(/\s+/g, "-") : "");
   let detectedName = sanityBrandName;
 
+  const searchStr = `${product.name || ""} ${product.sku || ""}`;
   if (!detectedSlug) {
-    const searchStr = `${product.name || ""} ${product.sku || ""}`;
     for (const item of KNOWN_BRANDS_MAP) {
       if (item.match.test(searchStr)) {
         detectedSlug = item.slug;
@@ -128,10 +129,27 @@ function resolveProductBrand(product: Product): ResolvedBrand {
     }
   }
 
+  if (!detectedSlug) {
+    for (const b of allBrands) {
+      const bName = String(b?.name || "").trim();
+      const bSlug = String(typeof b?.slug === "string" ? b.slug : b?.slug?.current || "").trim();
+      if (!bSlug && !bName) continue;
+      const candidate = bName || bSlug.replace(/-/g, " ");
+      if (candidate.length >= 2) {
+        const escaped = candidate.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (new RegExp(`\\b${escaped}\\b`, "i").test(searchStr)) {
+          detectedSlug = bSlug || bName.toLowerCase().replace(/\s+/g, "-");
+          detectedName = bName || bSlug;
+          break;
+        }
+      }
+    }
+  }
+
   const matchedShowcase = detectedSlug ? findSanityBrand(allBrands, detectedSlug) : undefined;
   const mobileLogo = rawBrand?.logoMobile?.asset?.url || matchedShowcase?.logoMobile?.asset?.url || null;
   const desktopLogo = rawBrand?.logo?.asset?.url || matchedShowcase?.logo?.asset?.url || null;
-  const bgColor = detectedSlug
+  const resolvedBg = detectedSlug
     ? resolveBrandBgColor(detectedSlug, brandColors, rawBrand?.bgColor || matchedShowcase?.bgColor)
     : undefined;
 
@@ -139,8 +157,8 @@ function resolveProductBrand(product: Product): ResolvedBrand {
     return {
       name: detectedName || "Marca Oficial",
       slug: detectedSlug,
-      logoUrl: mobileLogo || customLogoUrl || desktopLogo || `/brands/transparent/${detectedSlug}.svg`,
-      bgColor,
+      logoUrl: customLogoUrl || mobileLogo || desktopLogo || `/brands/transparent/${detectedSlug}.svg`,
+      bgColor: customBgColor || resolvedBg,
     };
   }
 
@@ -148,7 +166,7 @@ function resolveProductBrand(product: Product): ResolvedBrand {
     name: "iTools",
     slug: "itools",
     logoUrl: customLogoUrl,
-    bgColor: undefined,
+    bgColor: customBgColor,
   };
 }
 

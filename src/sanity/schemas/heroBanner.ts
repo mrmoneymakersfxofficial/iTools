@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { createExtraSlidesField } from "./sharedBannerFields";
 
 export default defineType({
   name: "heroSlide",
@@ -24,6 +25,7 @@ export default defineType({
       options: { hotspot: true },
       description: "📐 Formato Móvil (ej: 800 x 800 px o 750 x 600 px). Si se sube una imagen aquí, se mostrará en dispositivos móviles evitando que la versión horizontal se distorsione o corte (igual que en Bsale).",
     }),
+    createExtraSlidesField("1200 x 280 px (Desktop) y 800 x 600 px (Móvil)"),
     defineField({ name: "bgGradient", title: "Gradiente de fallback (CSS)", type: "string" }),
     defineField({
       name: "countdownEnd",

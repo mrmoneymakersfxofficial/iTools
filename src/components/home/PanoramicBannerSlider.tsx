@@ -5,6 +5,14 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 
+export interface PanoramicExtraSlide {
+  _key?: string;
+  title?: string;
+  link?: string;
+  image?: { asset?: { url?: string } };
+  imageMobile?: { asset?: { url?: string } };
+}
+
 export interface PanoramicSlideItem {
   _id?: string;
   _type?: string;
@@ -13,6 +21,7 @@ export interface PanoramicSlideItem {
   link?: string;
   image?: { asset?: { url?: string } };
   imageMobile?: { asset?: { url?: string } };
+  extraSlides?: PanoramicExtraSlide[];
 }
 
 interface PanoramicBannerSliderProps {
@@ -38,14 +47,38 @@ export function collectBannerSlides(
   const result: PanoramicSlideItem[] = [];
   const seen = new Set<string>();
 
-  const pushIfValid = (item?: PanoramicSlideItem) => {
+  const pushIfValid = (item?: PanoramicSlideItem, parentDefaults?: { _id?: string; link?: string; title?: string }) => {
     if (!item) return;
     const hasMedia = Boolean(item.image?.asset?.url || item.imageMobile?.asset?.url);
     if (!hasMedia) return;
     const key = item._id || item.image?.asset?.url || item.imageMobile?.asset?.url || "";
     if (key && seen.has(key)) return;
     if (key) seen.add(key);
-    result.push(item);
+    result.push({
+      ...item,
+      _id: item._id || parentDefaults?._id,
+      link: item.link || parentDefaults?.link,
+      title: item.title || parentDefaults?.title,
+    });
+
+    if (Array.isArray(item.extraSlides)) {
+      item.extraSlides.forEach((extra, idx) => {
+        const extraHasMedia = Boolean(extra?.image?.asset?.url || extra?.imageMobile?.asset?.url);
+        if (!extraHasMedia) return;
+        const extraKey = extra._key || extra.image?.asset?.url || extra.imageMobile?.asset?.url || `${key}-extra-${idx}`;
+        if (seen.has(extraKey)) return;
+        seen.add(extraKey);
+        result.push({
+          _id: item._id,
+          _type: item._type,
+          section: item.section,
+          title: extra.title || item.title,
+          link: extra.link || item.link,
+          image: extra.image,
+          imageMobile: extra.imageMobile,
+        });
+      });
+    }
   };
 
   for (const id of primaryIds) {

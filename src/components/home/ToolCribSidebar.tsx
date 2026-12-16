@@ -31,9 +31,9 @@ function SidebarProductCard({ product }: { product: any }) {
     <Link
       href={`/producto/${product.slug}`}
       {...sanityAttr}
-      className="group flex-1 min-h-[108px] flex items-center gap-3 px-3 py-2.5 hover:bg-[#F5F6F8] dark:hover:bg-[#1a1a1a] transition-colors border-b border-[#F0F0F0] dark:border-[#222] last:border-b-0"
+      className="group flex-1 min-h-[84px] flex items-center gap-2.5 px-3 py-2 hover:bg-[#F5F6F8] dark:hover:bg-[#1a1a1a] transition-colors border-b border-[#F0F0F0] dark:border-[#222] last:border-b-0"
     >
-      <div className="relative shrink-0 w-16 h-16 rounded-md bg-white dark:bg-[#1a1a1a] flex items-center justify-center p-1.5 border border-[#E8E8E8] dark:border-[#333] overflow-hidden">
+      <div className="relative shrink-0 w-[64px] h-[64px] rounded-md bg-white dark:bg-[#1a1a1a] flex items-center justify-center p-1 border border-[#EAEAEA] dark:border-[#333] overflow-hidden">
         {imgUrl ? (
           <img
             src={imgUrl}
@@ -50,17 +50,17 @@ function SidebarProductCard({ product }: { product: any }) {
         )}
       </div>
       <div className="flex-1 min-w-0 flex flex-col justify-center">
-        <div className="h-4 mb-1 flex items-center">
-          {discount > 0 && (
-            <span className="inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded text-white leading-none" style={{ backgroundColor: "#00A651" }}>
+        {discount > 0 && (
+          <div className="mb-0.5 flex items-center">
+            <span className="inline-flex items-center text-[10px] font-bold px-1.5 py-[2px] rounded text-white leading-none" style={{ backgroundColor: "#00A651" }}>
               -{discount}%
             </span>
-          )}
-        </div>
-        <p className="text-xs leading-4 h-8 overflow-hidden text-[#333] dark:text-gray-200 group-hover:text-[#E35205] transition-colors line-clamp-2 mb-1">
+          </div>
+        )}
+        <p className="text-[11px] leading-[1.25] text-[#333] dark:text-gray-200 group-hover:text-[#E35205] transition-colors line-clamp-2 mb-0.5">
           {product.name}
         </p>
-        <div className="flex items-center gap-1 mb-0.5 h-3.5">
+        <div className="flex items-center gap-1 mb-0.5">
           <div className="flex items-center">
             {[1, 2, 3, 4, 5].map((star) => (
               <Star key={star} className={`h-2.5 w-2.5 ${star <= Math.round(product.rating || 0) ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200 dark:fill-gray-600 dark:text-gray-600"}`} />
@@ -68,9 +68,9 @@ function SidebarProductCard({ product }: { product: any }) {
           </div>
           <span className="text-[10px] text-[#999] dark:text-gray-400">({product.reviewCount || product.reviews || 0})</span>
         </div>
-        <div className="flex items-center gap-2 h-5">
-          {comparePrice && <span className="text-[11px] text-[#999] dark:text-gray-400 line-through">{formatPrice(comparePrice)}</span>}
-          <span className="text-sm font-bold text-[#E60000]">{formatPrice(displayPrice)}</span>
+        <div className="flex items-center gap-1.5 leading-none">
+          {comparePrice && <span className="text-[10px] text-[#999] dark:text-gray-400 line-through">{formatPrice(comparePrice)}</span>}
+          <span className="text-[13px] font-bold text-[#E60000]">{formatPrice(displayPrice)}</span>
         </div>
       </div>
     </Link>
@@ -92,7 +92,7 @@ export function ToolCribSidebar({
   products: any[];
   homeSettings?: ToolCribHomeSettings | null;
 }) {
-  const trendingProducts = (products || []).slice(0, 6);
+  const trendingProducts = (products || []).slice(0, 7);
   if (trendingProducts.length === 0) return null;
 
   const mainTitle = homeSettings?.toolCribTitle || "TOOL CRIB";

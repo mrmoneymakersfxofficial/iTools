@@ -14,6 +14,7 @@ export const productBySlugQuery = `*[_type == "product" && slug.current == $slug
   "reviewCount": reviews,
   isNewArrival,
   brandLogo { asset-> { url } },
+  brandBgColor,
   brand-> {
     _id,
     name,
