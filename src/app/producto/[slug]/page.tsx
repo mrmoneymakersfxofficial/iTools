@@ -3,7 +3,7 @@ import { ProductDetailClient } from "./product-detail-client";
 import { fetchProductBySlug, fetchRelatedProducts, fetchProductReviews } from "@/lib/sanity/fetch-product";
 import { getLiveBsaleData } from "@/lib/bsale/live-stock";
 import { urlFor } from "@/sanity/image";
-import { PUBLIC_SITE_URL } from "@/lib/whatsapp-product";
+import { PUBLIC_SITE_URL, computeProductPricing } from "@/lib/whatsapp-product";
 import { formatPrice } from "@/lib/format";
 
 export const revalidate = 60;
@@ -44,19 +44,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const product: any = await fetchProductBySlug(slug);
     if (!product) return { title: "Producto no encontrado | iTools Perú" };
 
-    const activePrice =
-      product.salePrice && product.salePrice > 0 && (!product.price || product.salePrice < product.price)
-        ? product.salePrice
-        : product.price;
-    const priceLabel = typeof activePrice === "number" && activePrice > 0 ? formatPrice(activePrice) : "";
+    const pricing = computeProductPricing(product);
+    const priceLabel = pricing.finalPrice > 0 ? formatPrice(pricing.finalPrice) : "";
+    const antesLabel = pricing.originalStrikethrough ? formatPrice(pricing.originalStrikethrough) : "";
+    const priceSummary = priceLabel
+      ? antesLabel
+        ? `${pricing.discountPercent > 0 ? `🔥 -${pricing.discountPercent}% OFF | ` : ""}Precio: ${priceLabel} (Antes: ${antesLabel})`
+        : `Precio: ${priceLabel}`
+      : "";
     const brandLabel = product.brand?.name ? `Marca ${product.brand.name}` : "";
     const rawDesc =
       (product.shortDescription || product.description || "")
         .replace(/\s+/g, " ")
         .trim()
-        .slice(0, 160);
+        .slice(0, 150);
     const metaDescription =
-      [priceLabel ? `Precio: ${priceLabel}` : "", brandLabel, rawDesc]
+      [priceSummary, brandLabel, rawDesc]
         .filter(Boolean)
         .join(" | ") || "Compra herramientas profesionales en iTools Perú con envío a todo el país.";
 

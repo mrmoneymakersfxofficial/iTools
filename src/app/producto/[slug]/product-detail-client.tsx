@@ -46,7 +46,7 @@ import { formatPrice } from "@/lib/format";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 import { findSanityBrand, normalizeHexColor, resolveBrandBgColor } from "@/lib/constants/brands";
 import { resolveTechnicalSheet } from "@/lib/drive-pdf";
-import { buildProductWhatsAppUrl } from "@/lib/whatsapp-product";
+import { buildProductWhatsAppUrl, computeProductPricing } from "@/lib/whatsapp-product";
 
 const PRODUCT_FALLBACK_IMAGES: Record<string, string> = {
   "super-combo-inicio-tio-cheng": "/products/dongcheng-combo.webp",
@@ -294,26 +294,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
   const { addItem: addToCompare, isInCompare } = useCompareStore();
   const inCompare = isInCompare(product.slug || product.id);
 
-  const regularPrice = product.price || 0;
-  // If comparePrice is explicitly set and higher than price, price IS the selling price
-  const hasExplicitCompare = Boolean(product.comparePrice && product.comparePrice > regularPrice);
-
-  // Active promo price: only if salePrice is positive and lower than regularPrice, and not overridden by explicit comparePrice
-  const promoPrice = (!hasExplicitCompare && product.salePrice && product.salePrice > 0 && product.salePrice < regularPrice)
-    ? product.salePrice
-    : null;
-
-  // Final selling price
-  const finalPrice = hasExplicitCompare ? regularPrice : (promoPrice || regularPrice);
-
-  // Reference price to strike through: comparePrice if higher than finalPrice, or regularPrice if promoPrice is active
-  const originalStrikethrough = hasExplicitCompare
-    ? product.comparePrice
-    : (promoPrice ? regularPrice : null);
-
-  const discount = (originalStrikethrough && originalStrikethrough > finalPrice)
-    ? Math.floor(((originalStrikethrough - finalPrice) / originalStrikethrough) * 100)
-    : 0;
+  const { finalPrice, originalStrikethrough, discountPercent: discount } = computeProductPricing(product);
 
   const cartProduct = {
     ...product,
@@ -830,6 +811,8 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                       brandName: resolveProductBrand(product).name,
                       sku: product.sku,
                       priceFormatted: formatPrice(finalPrice),
+                      originalPriceFormatted: originalStrikethrough ? formatPrice(originalStrikethrough) : null,
+                      discountPercent: discount,
                       quantity: isOutOfStock ? 1 : quantity,
                       slug: product.slug,
                     })}
@@ -915,7 +898,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
         <div className="mt-6">
           <div className="flex items-stretch gap-2 overflow-x-auto scrollbar-hide py-2 px-0.5 lg:overflow-visible">
             {[
-              { key: "features" as const, label: "Principales Características" },
+              { key: "features" as const, label: "Características" },
               { key: "specs" as const, label: "Datos Técnicos" },
               { key: "includes" as const, label: "Que Incluye" },
               { key: "recommendations" as const, label: "Recomendaciones" },
