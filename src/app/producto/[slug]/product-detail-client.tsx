@@ -367,10 +367,10 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
 
         {/* ── Section: Product Overview ── */}
         <section data-section={product.name} data-sanity-doc="product">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 lg:items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 lg:items-start">
             {/* LEFT: Square Image Card + Clean Horizontal Thumbnail Strip */}
-            <div className="flex flex-col gap-3">
-              <div className="bg-white dark:bg-[#111111] rounded-xl border border-border dark:border-[#333] p-4 sm:p-5">
+            <div className="flex flex-col gap-2.5">
+              <div className="bg-white dark:bg-[#111111] rounded-xl border border-border dark:border-[#333] p-3 sm:p-4">
                 <div
                   {...getSanityAttr(productIdentifier, "product", "image")}
                   onMouseEnter={(e) => {
@@ -462,16 +462,18 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
               </div>
 
               {galleryImages.length > 1 && (
-                <div className="relative flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => scrollThumbnails("left")}
-                    aria-label="Imágenes anteriores"
-                    className="w-7 h-7 rounded-full bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#333] shadow-xs flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#252525] shrink-0 cursor-pointer"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <div ref={thumbScrollRef} className="flex gap-2 overflow-x-auto scrollbar-hide py-1 flex-1">
+                <div className="relative flex items-center gap-2 w-full">
+                  {galleryImages.length > 4 && (
+                    <button
+                      type="button"
+                      onClick={() => scrollThumbnails("left")}
+                      aria-label="Imágenes anteriores"
+                      className="w-7 h-7 rounded-full bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#333] shadow-xs flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#252525] shrink-0 cursor-pointer"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                  )}
+                  <div ref={thumbScrollRef} className="flex gap-2 overflow-x-auto scrollbar-hide py-0.5 flex-1">
                     {galleryImages.map((img: any, idx: number) => {
                       const thumbSrc = safeUrlFor(img, 180);
                       if (!thumbSrc) return null;
@@ -482,7 +484,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                           onClick={() => setActiveImageIndex(idx)}
                           aria-label={`Ver imagen ${idx + 1} de ${galleryImages.length}`}
                           aria-current={activeImageIndex === idx ? "true" : undefined}
-                          className={`relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg overflow-hidden border-2 bg-white p-1 transition-all cursor-pointer ${
+                          className={`relative w-16 h-16 sm:w-[74px] sm:h-[74px] shrink-0 rounded-lg overflow-hidden border-2 bg-white p-1 transition-all cursor-pointer ${
                             activeImageIndex === idx
                               ? "border-[#0056D2] ring-1 ring-[#0056D2]"
                               : "border-gray-200 dark:border-[#333] hover:border-gray-400 dark:hover:border-gray-500"
@@ -497,24 +499,26 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                       );
                     })}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => scrollThumbnails("right")}
-                    aria-label="Siguientes imágenes"
-                    className="w-7 h-7 rounded-full bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#333] shadow-xs flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#252525] shrink-0 cursor-pointer"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
+                  {galleryImages.length > 4 && (
+                    <button
+                      type="button"
+                      onClick={() => scrollThumbnails("right")}
+                      aria-label="Siguientes imágenes"
+                      className="w-7 h-7 rounded-full bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#333] shadow-xs flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#252525] shrink-0 cursor-pointer"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               )}
             </div>
 
-            {/* RIGHT: Product Info — Exact Image 3 Layout */}
-            <div className="flex flex-col gap-3">
+            {/* RIGHT: Product Info — Balanced Compact Structure */}
+            <div className="flex flex-col gap-2.5">
               {/* Product Title */}
               <h1
                 {...getSanityAttr(productIdentifier, "product", "name")}
-                className="text-2xl sm:text-3xl font-extrabold uppercase text-[#1A1A1A] dark:text-white leading-tight"
+                className="text-xl sm:text-2xl font-extrabold uppercase text-[#1A1A1A] dark:text-white leading-snug"
               >
                 {product.name}
               </h1>
@@ -579,7 +583,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                         href={`/marca/${brand.slug}`}
                         title={`Ver todo el catálogo de ${brand.name}`}
                         style={brand.bgColor ? { backgroundColor: brand.bgColor } : undefined}
-                        className="w-28 sm:w-32 h-28 sm:h-32 rounded-2xl border border-black/10 dark:border-white/10 p-2.5 flex items-center justify-center bg-white dark:bg-[#1A1A1A] shadow-xs hover:shadow-md hover:scale-[1.02] transition-all shrink-0 group overflow-hidden"
+                        className="w-24 sm:w-28 h-24 sm:h-28 rounded-2xl border border-black/10 dark:border-white/10 p-2 flex items-center justify-center bg-white dark:bg-[#1A1A1A] shadow-xs hover:shadow-md hover:scale-[1.02] transition-all shrink-0 group overflow-hidden"
                       >
                         {brand.logoUrl ? (
                           <img
@@ -618,8 +622,8 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                 ];
 
                 return (
-                  <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#141414] border border-neutral-200 dark:border-[#2a2a2a] shadow-xs">
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-neutral-50 dark:bg-[#141414] border border-neutral-200 dark:border-[#2a2a2a] shadow-xs">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-800 dark:text-neutral-200 uppercase tracking-wider">
                         <Store className="w-4 h-4 text-itools-blue" />
                         <span>Disponibilidad en Tiendas</span>
@@ -630,14 +634,14 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                       </span>
                     </div>
                     {/* Una debajo de la otra (OBSERVACIONES 2) */}
-                    <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-1.5">
                       {allowedBranches.map((b) => {
                         const hasStock = b.stock > 0;
                         return (
                           <div
                             key={b.officeId}
                             className={cn(
-                              "flex items-center justify-between p-2.5 rounded-lg border transition-colors",
+                              "flex items-center justify-between p-2 rounded-lg border transition-colors",
                               hasStock
                                 ? "bg-white dark:bg-[#1c1c1c] border-neutral-200 dark:border-[#333]"
                                 : "bg-neutral-100/60 dark:bg-[#181818] border-neutral-200/50 dark:border-[#252525] opacity-75"
@@ -674,7 +678,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
               })()}
 
               {/* ── SELECCIÓN DEL MÉTODO DE ENTREGA (OBSERVACIONES 2 - Pág 2) ── */}
-              <div className="space-y-2 mt-3">
+              <div className="space-y-1.5 mt-1">
                 <div className="text-xs sm:text-sm font-medium text-foreground">
                   Método de entrega seleccionado:{" "}
                   <span className="font-black text-[#E60000]">
@@ -682,13 +686,13 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {/* Opción 1: Envío */}
                   <button
                     type="button"
                     onClick={() => setDeliveryMethod("envio")}
                     className={cn(
-                      "flex items-center gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer",
+                      "flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer",
                       deliveryMethod === "envio"
                         ? "border-[#E60000] bg-red-50/20 dark:bg-red-950/20 ring-1 ring-[#E60000]"
                         : "border-gray-200 dark:border-[#333] hover:border-gray-300 dark:hover:border-[#444] bg-white dark:bg-[#141414]"
@@ -723,7 +727,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                     type="button"
                     onClick={() => setDeliveryMethod("tienda")}
                     className={cn(
-                      "flex items-center gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer",
+                      "flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer",
                       deliveryMethod === "tienda"
                         ? "border-[#E60000] bg-red-50/20 dark:bg-red-950/20 ring-1 ring-[#E60000]"
                         : "border-gray-200 dark:border-[#333] hover:border-gray-300 dark:hover:border-[#444] bg-white dark:bg-[#141414]"
@@ -755,19 +759,19 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                 </div>
               </div>
 
-              {/* Actions: Image 3 Layout */}
-              <div className="space-y-3 mt-2">
+              {/* Actions: Compact Layout */}
+              <div className="space-y-2 mt-1">
                 {/* Row 1: Quantity counter + [ Agregar Carrito ] (RED #E60000) */}
-                <div className="flex gap-3">
+                <div className="flex gap-2.5">
                   <div className={cn(
-                    "flex items-center border border-gray-300 dark:border-[#333] rounded-xl bg-white dark:bg-[#1a1a1a] h-12 shadow-xs",
+                    "flex items-center border border-gray-300 dark:border-[#333] rounded-xl bg-white dark:bg-[#1a1a1a] h-11 shadow-xs",
                     isOutOfStock && "opacity-50 pointer-events-none"
                   )}>
                     <button
                       type="button"
                       disabled={isOutOfStock || quantity <= 1}
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="h-full w-11 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-l-xl text-lg font-bold"
+                      className="h-full w-10 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-l-xl text-lg font-bold"
                       aria-label="Disminuir cantidad"
                     >
                       <Minus className="h-4 w-4" />
@@ -783,13 +787,13 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                         if (isNaN(val)) return;
                         setQuantity(Math.min(availableStock, Math.max(1, val)));
                       }}
-                      className="w-12 text-center text-base font-bold tabular-nums text-foreground bg-transparent border-0 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-11 text-center text-base font-bold tabular-nums text-foreground bg-transparent border-0 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                     <button
                       type="button"
                       disabled={isOutOfStock || quantity >= availableStock}
                       onClick={() => setQuantity(Math.min(availableStock, quantity + 1))}
-                      className="h-full w-11 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-r-xl text-lg font-bold"
+                      className="h-full w-10 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-r-xl text-lg font-bold"
                       aria-label="Aumentar cantidad"
                     >
                       <Plus className="h-4 w-4" />
@@ -799,14 +803,14 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                   <Button
                     onClick={handleAddToCart}
                     disabled={isOutOfStock}
-                    className="flex-1 bg-[#E60000] hover:bg-[#CC0000] disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold h-12 text-base sm:text-lg rounded-xl shadow-sm transition-all active:scale-[0.98]"
+                    className="flex-1 bg-[#E60000] hover:bg-[#CC0000] disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold h-11 text-sm sm:text-base rounded-xl shadow-sm transition-all active:scale-[0.98]"
                   >
                     {isOutOfStock ? "Agotado" : "Agregar Carrito"}
                   </Button>
                 </div>
 
                 {/* Row 2: [ Comprar Ahora ] (BLUE #0056D2) + WhatsApp (GREEN SQUARE #25D366) */}
-                <div className="flex gap-3">
+                <div className="flex gap-2.5">
                   <Button
                     onClick={() => {
                       if (isOutOfStock) return;
@@ -814,7 +818,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                       window.location.href = "/checkout";
                     }}
                     disabled={isOutOfStock}
-                    className="flex-1 bg-[#0056D2] hover:bg-[#0047BA] disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold h-12 text-base sm:text-lg rounded-xl shadow-sm transition-all active:scale-[0.98]"
+                    className="flex-1 bg-[#0056D2] hover:bg-[#0047BA] disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold h-11 text-sm sm:text-base rounded-xl shadow-sm transition-all active:scale-[0.98]"
                   >
                     Comprar Ahora
                   </Button>
@@ -824,16 +828,16 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Comprar o consultar por WhatsApp"
-                    className="h-12 w-12 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white flex items-center justify-center shrink-0 shadow-sm transition-all hover:scale-105 active:scale-95"
+                    className="h-11 w-11 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white flex items-center justify-center shrink-0 shadow-sm transition-all hover:scale-105 active:scale-95"
                   >
-                    <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                       <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
                     </svg>
                   </a>
                 </div>
 
                 {/* Quick Action Links: Compartir | Comparar | Alerta de precio | Agregar a la lista */}
-                <div className="grid grid-cols-4 divide-x divide-gray-200 dark:divide-[#262626] pt-3 border-t border-gray-100 dark:border-[#262626] text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+                <div className="grid grid-cols-4 divide-x divide-gray-200 dark:divide-[#262626] pt-2 border-t border-gray-100 dark:border-[#262626] text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
                   <button
                     type="button"
                     onClick={() => {
@@ -1370,8 +1374,16 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                         className="block relative aspect-square w-full my-2 overflow-hidden rounded-lg bg-white p-2"
                       >
                         <img
-                          src={safeUrlFor(p.image, 300, 300) || (p.image as any)?.asset?.url || "/placeholder-product.png"}
+                          src={safeUrlFor(p.image, 300, 300) || safeUrlFor(p.images?.[0], 300, 300) || (p.image as any)?.asset?.url || "/logo.png"}
                           alt={p.name}
+                          onError={(e) => {
+                            const t = e.currentTarget;
+                            if (!t.dataset.fallback) {
+                              t.dataset.fallback = "1";
+                              t.src = "/logo.png";
+                              t.className = "w-full h-full object-contain p-4 opacity-80";
+                            }
+                          }}
                           className="w-full h-full object-contain transition-transform duration-300 group-hover/card:scale-105"
                           loading="lazy"
                         />

@@ -136,7 +136,14 @@ export const dealTilesQuery = `*[_type == "dealTile" && isActive == true && !(_i
   productSlug,
   order,
   image { asset-> { url, metadata { dimensions { width, height }, lqip } } },
-  imageMobile { asset-> { url, metadata { dimensions { width, height }, lqip } } }
+  imageMobile { asset-> { url, metadata { dimensions { width, height }, lqip } } },
+  extraSlides[] {
+    _key,
+    title,
+    link,
+    image { asset-> { url, metadata { dimensions { width, height }, lqip } } },
+    imageMobile { asset-> { url, metadata { dimensions { width, height }, lqip } } }
+  }
 }`;
 
 export const homeSettingsQuery = `coalesce(

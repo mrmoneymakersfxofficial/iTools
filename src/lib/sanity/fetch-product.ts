@@ -20,7 +20,7 @@ export async function fetchRelatedProducts(categorySlug: string, currentSlug: st
       })) || [];
     }
     if (results.length < 4) {
-      const fallbackQuery = `*[_type == "product" && isActive == true && slug.current != $currentSlug] | order(_createdAt desc)[0...12] {
+      const fallbackQuery = `*[_type == "product" && !(_id in path("drafts.**")) && coalesce(isActive, true) == true && slug.current != $currentSlug] | order(defined(image.asset) desc, defined(images[0].asset) desc, _createdAt desc)[0...12] {
         _id,
         "id": _id,
         name,

@@ -31,9 +31,9 @@ function SidebarProductCard({ product }: { product: any }) {
     <Link
       href={`/producto/${product.slug}`}
       {...sanityAttr}
-      className="group flex-1 min-h-[84px] flex items-center gap-2.5 px-3 py-2 hover:bg-[#F5F6F8] dark:hover:bg-[#1a1a1a] transition-colors border-b border-[#F0F0F0] dark:border-[#222] last:border-b-0"
+      className="group flex-1 min-h-[86px] flex items-center gap-2.5 px-3 py-1.5 hover:bg-[#F5F6F8] dark:hover:bg-[#1a1a1a] transition-colors border-b border-[#F0F0F0] dark:border-[#222] last:border-b-0"
     >
-      <div className="relative shrink-0 w-[64px] h-[64px] rounded-md bg-white dark:bg-[#1a1a1a] flex items-center justify-center p-1 border border-[#EAEAEA] dark:border-[#333] overflow-hidden">
+      <div className="relative shrink-0 w-[78px] h-[78px] rounded-md bg-white dark:bg-[#1a1a1a] flex items-center justify-center p-0.5 border border-[#EAEAEA] dark:border-[#333] overflow-hidden">
         {imgUrl ? (
           <img
             src={imgUrl}
@@ -41,12 +41,12 @@ function SidebarProductCard({ product }: { product: any }) {
             onError={(e) => {
               const target = e.target as HTMLImageElement;
               target.src = "/logo.png";
-              target.className = "max-h-full max-w-full w-auto h-auto object-contain opacity-85";
+              target.className = "w-full h-full object-contain p-1.5 opacity-85";
             }}
-            className="max-h-full max-w-full w-auto h-auto object-contain"
+            className="w-full h-full object-contain"
           />
         ) : (
-          <img src="/logo.png" alt="iTools.Pe" className="max-h-full max-w-full w-auto h-auto object-contain opacity-85" />
+          <img src="/logo.png" alt="iTools.Pe" className="w-full h-full object-contain p-1.5 opacity-85" />
         )}
       </div>
       <div className="flex-1 min-w-0 flex flex-col justify-center">

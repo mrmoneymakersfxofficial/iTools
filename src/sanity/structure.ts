@@ -148,7 +148,7 @@ export const structure: StructureResolver = (S) =>
                   S.documentList()
                     .title("Promos Express (Sliders / Combos)")
                     .schemaType("dealTile")
-                    .filter('_type == "dealTile" && _id != "deal-tile-duo-countdown" && !(_id in path("drafts.**"))')
+                    .filter('_type == "dealTile" && _id != "deal-tile-duo-countdown"')
                 ),
               S.documentTypeListItem("dealTile").title("Todos los Deal Tiles / Ofertas"),
               S.documentTypeListItem("product").title("Productos"),

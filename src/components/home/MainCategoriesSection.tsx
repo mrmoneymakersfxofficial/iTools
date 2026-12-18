@@ -5,6 +5,14 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 
+interface DealTileExtraSlide {
+  _key?: string;
+  title?: string;
+  link?: string;
+  image?: { asset?: { url?: string } };
+  imageMobile?: { asset?: { url?: string } };
+}
+
 interface DealTileItem {
   _id?: string;
   title?: string;
@@ -12,6 +20,7 @@ interface DealTileItem {
   order?: number;
   image?: { asset?: { url?: string } };
   imageMobile?: { asset?: { url?: string } };
+  extraSlides?: DealTileExtraSlide[];
 }
 
 interface MainCategoriesSectionProps {
@@ -38,13 +47,32 @@ export function MainCategoriesSection({ dealTiles, homeSettings, title }: MainCa
     );
     if (valid.length === 0) return fallbackCombos;
 
-    // Keep deal-tile-duo-1..4 in order first, then any extra dealTiles added in Sanity
-    return [...valid].sort((a, b) => {
+    // Keep deal-tile-duo-1..4 in order first, then any extra dealTiles added in Sanity, and expand extraSlides
+    const ordered = [...valid].sort((a, b) => {
       const aDuo = a._id?.startsWith("deal-tile-duo-") ? 0 : 1;
       const bDuo = b._id?.startsWith("deal-tile-duo-") ? 0 : 1;
       if (aDuo !== bDuo) return aDuo - bDuo;
       return (a.order ?? 999) - (b.order ?? 999);
     });
+
+    const expanded: DealTileItem[] = [];
+    for (const tile of ordered) {
+      expanded.push(tile);
+      if (Array.isArray(tile.extraSlides)) {
+        tile.extraSlides.forEach((extra, idx) => {
+          if (extra?.image?.asset?.url || extra?.imageMobile?.asset?.url) {
+            expanded.push({
+              _id: tile._id ? `${tile._id}-extra-${extra._key || idx}` : `deal-extra-${idx}`,
+              title: extra.title || tile.title,
+              href: extra.link || tile.href,
+              image: extra.image,
+              imageMobile: extra.imageMobile,
+            });
+          }
+        });
+      }
+    }
+    return expanded;
   }, [dealTiles]);
 
   const [startIndex, setStartIndex] = useState(0);

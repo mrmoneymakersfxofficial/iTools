@@ -52,7 +52,7 @@ export const productBySlugQuery = `*[_type == "product" && slug.current == $slug
   videoUrl
 }`;
 
-export const relatedProductsQuery = `*[_type == "product" && isActive == true && category->slug.current == $categorySlug && slug.current != $currentSlug] | order(_createdAt desc)[0...12] {
+export const relatedProductsQuery = `*[_type == "product" && !(_id in path("drafts.**")) && coalesce(isActive, true) == true && category->slug.current == $categorySlug && slug.current != $currentSlug] | order(defined(image.asset) desc, defined(images[0].asset) desc, _createdAt desc)[0...12] {
   _id,
   "id": _id,
   name,
