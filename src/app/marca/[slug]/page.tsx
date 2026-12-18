@@ -4,8 +4,9 @@ import { fetchBrandBySlug, fetchProductsByBrandSlug, fetchAllBrandSlugs } from "
 import { BrandPageClient } from "./brand-page-client";
 
 import { BRAND_SHOWCASE_ORDER } from "@/lib/constants/brands";
+import { PUBLIC_SITE_URL } from "@/lib/whatsapp-product";
 
-const SITE_URL = "https://itools.pe";
+const SITE_URL = PUBLIC_SITE_URL;
 
 export const revalidate = 60;
 

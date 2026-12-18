@@ -6,7 +6,12 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
 const socialNetworks = [
-  { name: "WhatsApp", color: "#25D366", getUrl: (url: string, text: string) => `https://wa.me/?text=${encodeURIComponent(text + " " + url)}` },
+  {
+    name: "WhatsApp",
+    color: "#25D366",
+    getUrl: (url: string, text: string) =>
+      `https://api.whatsapp.com/send?text=${encodeURIComponent(`\u{1F44B} Mira este producto en iTools Perú:\n\n\u{1F6E0}\u{FE0F} ${text}\n\n\u{1F517} ${url}`)}`,
+  },
   { name: "Facebook", color: "#1877F2", getUrl: (url: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
   { name: "Twitter", color: "#1DA1F2", getUrl: (url: string, text: string) => `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}` },
 ];

@@ -22,7 +22,9 @@ const inter = Inter({
   display: "swap",
 });
 
-const SITE_URL = "https://itools.pe";
+import { PUBLIC_SITE_URL } from "@/lib/whatsapp-product";
+
+const SITE_URL = PUBLIC_SITE_URL;
 
 export const viewport: Viewport = {
   themeColor: "#D1001C",

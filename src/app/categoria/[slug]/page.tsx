@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { CategoryPageClient } from "./category-page-client";
 import { fetchCategoryBySlug, fetchProductsByCategorySlug, fetchAllCategorySlugs } from "@/lib/sanity/fetch-category";
 
-const SITE_URL = "https://itools.pe";
+import { PUBLIC_SITE_URL } from "@/lib/whatsapp-product";
+
+const SITE_URL = PUBLIC_SITE_URL;
 
 export const revalidate = 60;
 

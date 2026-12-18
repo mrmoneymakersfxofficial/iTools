@@ -3,36 +3,99 @@ import { ProductDetailClient } from "./product-detail-client";
 import { fetchProductBySlug, fetchRelatedProducts, fetchProductReviews } from "@/lib/sanity/fetch-product";
 import { getLiveBsaleData } from "@/lib/bsale/live-stock";
 import { urlFor } from "@/sanity/image";
+import { PUBLIC_SITE_URL } from "@/lib/whatsapp-product";
+import { formatPrice } from "@/lib/format";
 
 export const revalidate = 60;
 
-const SITE_URL = "https://itools.pe";
+const SITE_URL = PUBLIC_SITE_URL;
+
+function resolveOpenGraphProductImage(product: any): { url: string; type: string } {
+  const primaryImg =
+    (product?.image?.asset ? product.image : null) ||
+    product?.images?.find((item: any) => Boolean(item?.asset)) ||
+    product?.images?.[0] ||
+    product?.image;
+
+  try {
+    if (primaryImg?.asset) {
+      const ogUrl = urlFor(primaryImg)
+        .width(800)
+        .height(800)
+        .fit("fill")
+        .bg("ffffff")
+        .format("jpg")
+        .quality(85)
+        .url();
+      return { url: ogUrl, type: "image/jpeg" };
+    }
+    const directUrl = typeof primaryImg === "string" ? primaryImg : primaryImg?.url;
+    if (directUrl && directUrl.startsWith("http")) {
+      return { url: directUrl, type: "image/jpeg" };
+    }
+  } catch {}
+
+  return { url: `${SITE_URL}/icon.png`, type: "image/png" };
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
     const product: any = await fetchProductBySlug(slug);
-    if (!product) return { title: "Producto no encontrado | iTools Peru" };
-    const discount = product.comparePrice
-      ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100) : 0;
+    if (!product) return { title: "Producto no encontrado | iTools Perú" };
+
+    const activePrice =
+      product.salePrice && product.salePrice > 0 && (!product.price || product.salePrice < product.price)
+        ? product.salePrice
+        : product.price;
+    const priceLabel = typeof activePrice === "number" && activePrice > 0 ? formatPrice(activePrice) : "";
+    const brandLabel = product.brand?.name ? `Marca ${product.brand.name}` : "";
+    const rawDesc =
+      (product.shortDescription || product.description || "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 160);
+    const metaDescription =
+      [priceLabel ? `Precio: ${priceLabel}` : "", brandLabel, rawDesc]
+        .filter(Boolean)
+        .join(" | ") || "Compra herramientas profesionales en iTools Perú con envío a todo el país.";
+
+    const productUrl = `${SITE_URL}/producto/${product.slug || slug}`;
+    const ogImage = resolveOpenGraphProductImage(product);
+
     return {
-      title: product.name,
-      description: product.shortDescription || "",
+      title: `${product.name} | iTools Perú`,
+      description: metaDescription,
+      alternates: {
+        canonical: productUrl,
+      },
       openGraph: {
         title: product.name,
-        description: product.shortDescription || "",
+        description: metaDescription,
         type: "website",
-        images: (() => {
-          try {
-            const img = product.images?.[0] || product.image;
-            if (img?.asset) return [{ url: urlFor(img).width(800).height(800).url(), width: 800, height: 800, alt: product.name }];
-          } catch {}
-          return [{ url: "/og-image.png", width: 1200, height: 630 }];
-        })(),
+        locale: "es_PE",
+        siteName: "iTools Perú",
+        url: productUrl,
+        images: [
+          {
+            url: ogImage.url,
+            secureUrl: ogImage.url,
+            width: 800,
+            height: 800,
+            type: ogImage.type,
+            alt: product.name,
+          },
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: product.name,
+        description: metaDescription,
+        images: [ogImage.url],
       },
     };
   } catch {
-    return { title: "Producto | iTools Peru" };
+    return { title: "Producto | iTools Perú" };
   }
 }
 

@@ -46,6 +46,7 @@ import { formatPrice } from "@/lib/format";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 import { findSanityBrand, normalizeHexColor, resolveBrandBgColor } from "@/lib/constants/brands";
 import { resolveTechnicalSheet } from "@/lib/drive-pdf";
+import { buildProductWhatsAppUrl } from "@/lib/whatsapp-product";
 
 const PRODUCT_FALLBACK_IMAGES: Record<string, string> = {
   "super-combo-inicio-tio-cheng": "/products/dongcheng-combo.webp",
@@ -824,7 +825,14 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                   </Button>
 
                   <a
-                    href={`https://wa.me/51999999999?text=${encodeURIComponent(`Hola iTools Perú, deseo comprar: ${product.name} (SKU: ${product.sku}) - Precio: ${formatPrice(finalPrice)}`)}`}
+                    href={buildProductWhatsAppUrl({
+                      name: product.name,
+                      brandName: resolveProductBrand(product).name,
+                      sku: product.sku,
+                      priceFormatted: formatPrice(finalPrice),
+                      quantity: isOutOfStock ? 1 : quantity,
+                      slug: product.slug,
+                    })}
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Comprar o consultar por WhatsApp"
