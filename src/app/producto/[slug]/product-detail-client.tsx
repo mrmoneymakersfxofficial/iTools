@@ -903,9 +903,9 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
           </div>
         </section>
 
-        {/* ── Blue Pill Navigation Tabs (Image 3) ── */}
-        <div className="mt-8">
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide py-2">
+        {/* ── Blue Pill Navigation Tabs (Uniform Size & Centered) ── */}
+        <div className="mt-6">
+          <div className="flex items-stretch gap-2 overflow-x-auto scrollbar-hide py-2 px-0.5 lg:overflow-visible">
             {[
               { key: "features" as const, label: "Principales Características" },
               { key: "specs" as const, label: "Datos Técnicos" },
@@ -921,7 +921,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
                 className={cn(
-                  "px-4 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-all shadow-xs cursor-pointer",
+                  "min-w-[144px] sm:min-w-[158px] shrink-0 lg:min-w-0 lg:flex-1 lg:basis-0 min-h-[44px] px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-[13px] font-bold leading-tight text-center flex items-center justify-center transition-all shadow-xs cursor-pointer",
                   activeTab === tab.key
                     ? "bg-[#0056D2] text-white ring-2 ring-[#0056D2] ring-offset-1"
                     : "bg-[#0056D2] text-white hover:bg-[#0047BA] opacity-90 hover:opacity-100"
