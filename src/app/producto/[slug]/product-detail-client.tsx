@@ -540,7 +540,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                         <div className="flex items-center gap-2">
                           <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#10B981] animate-pulse" />
                           <span className="text-xs sm:text-sm font-semibold text-[#10B981] dark:text-emerald-400">
-                            Disponible: {availableStock} {availableStock === 1 ? "unidad" : "unidades"}
+                            Disponible
                           </span>
                         </div>
                       ) : (
@@ -610,10 +610,6 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                         <Store className="w-4 h-4 text-itools-blue" />
                         <span>Disponibilidad en Tiendas</span>
                       </div>
-                      <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-                        Stock Bsale en tiempo real
-                      </span>
                     </div>
                     {/* Una debajo de la otra (OBSERVACIONES 2) */}
                     <div className="flex flex-col gap-1.5">
@@ -643,7 +639,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                             <div className="shrink-0 text-right">
                               {hasStock ? (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                                  {b.stock} {b.stock === 1 ? "unidad" : "unidades"}
+                                  Disponible
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-200/80 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">

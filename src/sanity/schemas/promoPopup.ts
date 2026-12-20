@@ -7,23 +7,30 @@ export default defineType({
   fields: [
     defineField({
       name: "title",
-      title: "Título",
+      title: "Título Interno (Solo referencia en Sanity)",
       type: "string",
       validation: (r) => r.required(),
     }),
     defineField({
       name: "subtitle",
-      title: "Subtítulo / Descripción",
+      title: "Subtítulo / Descripción (Opcional — ya va en el arte)",
       type: "text",
-      rows: 3,
-      description: "Texto descriptivo del popup. Puede incluir detalles de la promoción.",
+      rows: 2,
+      description: "Opcional. El texto y precios visuales ahora forman parte de la imagen de fondo.",
     }),
     defineField({
       name: "image",
-      title: "Imagen del Producto en Oferta Especial (Popup)",
+      title: "Imagen Completa del Popup (Fondo Desktop / General)",
       type: "image",
       options: { hotspot: true },
-      description: "📐 Sube aquí la foto del producto para el modal emergente. Se adapta completa sin recortes (recomendado 800 x 450 px o 600 x 450 px).",
+      description: "📐 Sube aquí la imagen horizontal completa de tu oferta (ej: 900 × 520 px o 16:9). Deja libre la zona inferior derecha para la cuenta regresiva y el botón Comprar Ahora.",
+    }),
+    defineField({
+      name: "imageMobile",
+      title: "Imagen Completa para Móvil (Opcional)",
+      type: "image",
+      options: { hotspot: true },
+      description: "📐 Opcional: si subes una imagen adaptada para celular (ej: 800 × 600 px), la cuenta regresiva y el botón se mostrarán debajo sin tapar tu diseño.",
     }),
     defineField({
       name: "originalPrice",

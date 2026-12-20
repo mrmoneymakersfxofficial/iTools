@@ -75,6 +75,13 @@ export default defineType({
     }),
     ...MARQUEE_DEFAULTS.flatMap(({ num, label, text, link, icon }) => [
       defineField({
+        name: `marqueeBtn${num}FullImage`,
+        title: `Franja Envíos - Imagen Completa Botón ${num} (Reemplaza recuadro blanco)`,
+        type: "image",
+        options: { hotspot: true },
+        description: "Sube una imagen PNG/SVG/WEBP con tu propio diseño de botón (ícono, texto y colores, ej: 420 × 90 px). Ocupará todo el recuadro del botón reemplazando el texto e ícono automático.",
+      }),
+      defineField({
         name: `marqueeBtn${num}Text`,
         title: `Franja Envíos - Texto Botón ${num}${label}`,
         type: "string",

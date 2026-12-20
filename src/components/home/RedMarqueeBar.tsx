@@ -130,6 +130,7 @@ export function RedMarqueeBar({
     const href = propOverrides[def.num].href || (cfg[`marqueeBtn${def.num}Link`] as string) || def.href;
     const iconName = cfg[`marqueeBtn${def.num}IconName`] as string | undefined;
     const iconObj = cfg[`marqueeBtn${def.num}Icon`] as { asset?: { url?: string } } | undefined;
+    const fullImageObj = cfg[`marqueeBtn${def.num}FullImage`] as { asset?: { url?: string } } | undefined;
     const textColor = normalizeHexColor(cfg[`marqueeBtn${def.num}TextColor`] as string | undefined) || globalTextColor;
     const pillBgColor = normalizeHexColor(cfg[`marqueeBtn${def.num}BgColor`] as string | undefined) || globalPillBgColor;
 
@@ -139,6 +140,7 @@ export function RedMarqueeBar({
       href,
       iconName,
       customIconUrl: iconObj?.asset?.url,
+      fullImageUrl: fullImageObj?.asset?.url,
       textColor,
       pillBgColor,
     };
@@ -147,35 +149,51 @@ export function RedMarqueeBar({
   const renderButtonGroup = (keyPrefix: string) => (
     <div key={keyPrefix} className="flex shrink-0 items-center gap-4 sm:gap-6 px-2.5 sm:px-4">
       {[0, 1].flatMap((repeatIdx) =>
-        buttons.map((b) => (
-          <Link
-            key={`${keyPrefix}-${repeatIdx}-${b.id}`}
-            href={b.href}
-            aria-label={b.ariaLabel}
-            style={{ backgroundColor: b.pillBgColor }}
-            className="group/btn relative inline-flex items-center -skew-x-[14deg] hover:brightness-95 active:scale-95 px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg shadow-[0_4px_14px_rgba(0,0,0,0.18)] border border-white/25 transition-all duration-200 hover:scale-105 shrink-0"
-          >
-            <div className="flex items-center gap-2 sm:gap-2.5 skew-x-[14deg]">
-              <div
-                style={{ backgroundColor: iconCircleBgColor }}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm"
-              >
-                <MarqueeButtonIcon
-                  customImageUrl={b.customIconUrl}
-                  iconKey={b.iconName}
-                  defaultKey={b.iconKey}
-                  alt={b.ariaLabel}
-                />
+        buttons.map((b) =>
+          b.fullImageUrl ? (
+            <Link
+              key={`${keyPrefix}-${repeatIdx}-${b.id}`}
+              href={b.href}
+              aria-label={b.text || b.ariaLabel}
+              className="group/btn relative inline-flex items-center justify-center h-[44px] sm:h-[50px] shrink-0 rounded-lg overflow-hidden transition-transform duration-200 hover:scale-105 active:scale-95"
+            >
+              <img
+                src={b.fullImageUrl}
+                alt={b.text || b.ariaLabel}
+                draggable={false}
+                className="h-full w-auto max-w-[300px] object-contain block select-none"
+              />
+            </Link>
+          ) : (
+            <Link
+              key={`${keyPrefix}-${repeatIdx}-${b.id}`}
+              href={b.href}
+              aria-label={b.ariaLabel}
+              style={{ backgroundColor: b.pillBgColor }}
+              className="group/btn relative inline-flex items-center -skew-x-[14deg] hover:brightness-95 active:scale-95 px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg shadow-[0_4px_14px_rgba(0,0,0,0.18)] border border-white/25 transition-all duration-200 hover:scale-105 shrink-0"
+            >
+              <div className="flex items-center gap-2 sm:gap-2.5 skew-x-[14deg]">
+                <div
+                  style={{ backgroundColor: iconCircleBgColor }}
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm"
+                >
+                  <MarqueeButtonIcon
+                    customImageUrl={b.customIconUrl}
+                    iconKey={b.iconName}
+                    defaultKey={b.iconKey}
+                    alt={b.ariaLabel}
+                  />
+                </div>
+                <span
+                  style={{ color: b.textColor }}
+                  className="font-black text-xs sm:text-sm uppercase tracking-tight whitespace-nowrap"
+                >
+                  {b.text}
+                </span>
               </div>
-              <span
-                style={{ color: b.textColor }}
-                className="font-black text-xs sm:text-sm uppercase tracking-tight whitespace-nowrap"
-              >
-                {b.text}
-              </span>
-            </div>
-          </Link>
-        ))
+            </Link>
+          )
+        )
       )}
     </div>
   );
