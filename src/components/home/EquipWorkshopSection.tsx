@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Star, Heart, ShoppingCart, ChevronLeft, ChevronRight } from "lucide-react";
 import { formatPrice } from "@/lib/format";
@@ -9,6 +9,7 @@ import { useWishlistStore } from "@/stores/wishlist-store";
 import { toast } from "@/hooks/use-toast";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 import { PanoramicBannerSlider, collectBannerSlides } from "@/components/home/PanoramicBannerSlider";
+import { MobilePromoCardSlider } from "@/components/home/MobilePromoCardSlider";
 
 interface EquipWorkshopSectionProps {
   products?: any[];
@@ -150,16 +151,41 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [visibleCount, setVisibleCount] = useState(5);
+  const swipeStartX = useRef<number | null>(null);
+  const didSwipe = useRef(false);
 
-  // Responsive visible count
+  const mobileMidCards = [
+    {
+      id: bTotal?._id || "promo-banner-total-530w",
+      href: bTotal?.link || "/marca/total",
+      alt: bTotal?.title || "Total 530W Pistola para pintar S/ 99.90",
+      imageUrl: bTotal?.image?.asset?.url || "/banners/sections/total-530w.webp",
+      imageMobileUrl: bTotal?.imageMobile?.asset?.url,
+      sanityAttr: attrTotal,
+    },
+    {
+      id: bMakita?._id || "promo-banner-taller-card2",
+      href: bMakita?.link || "/marca/makita",
+      alt: bMakita?.title || "Makita Teal Deals",
+      imageUrl: bMakita?.image?.asset?.url || "/banners/sections/makita-teal-deals.webp",
+      imageMobileUrl: bMakita?.imageMobile?.asset?.url,
+      sanityAttr: attrMakita,
+    },
+    {
+      id: bMilwaukee?._id || "promo-banner-taller-card3",
+      href: bMilwaukee?.link || "/marca/milwaukee",
+      alt: bMilwaukee?.title || "Milwaukee Red Hot Deals",
+      imageUrl: bMilwaukee?.image?.asset?.url || "/banners/sections/milwaukee-redhot-deals.webp",
+      imageMobileUrl: bMilwaukee?.imageMobile?.asset?.url,
+      sanityAttr: attrMilwaukee,
+    },
+  ];
+
+  // Responsive visible count (2 side-by-side on mobile/tablet, 5 on desktop)
   useEffect(() => {
     const updateCount = () => {
-      if (window.innerWidth < 640) {
-        setVisibleCount(1);
-      } else if (window.innerWidth < 768) {
+      if (window.innerWidth < 1024) {
         setVisibleCount(2);
-      } else if (window.innerWidth < 1024) {
-        setVisibleCount(3);
       } else {
         setVisibleCount(5);
       }
@@ -222,7 +248,7 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
 
   return (
     <section
-      className="py-6 w-full group/section"
+      className="py-4 sm:py-5 lg:py-6 w-full group/section"
       id="equipa-tu-taller"
       data-section="Equipa Tu Taller"
       data-sanity-doc="promoBanner"
@@ -231,9 +257,9 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
     >
       <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-6">
         {/* Title */}
-        <div className="flex items-center gap-2 mb-4" {...titleAttr}>
-          <span className="text-[#E60000] font-black text-lg tracking-tighter">▶▶</span>
-          <h2 className="text-base sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider">
+        <div className="flex items-center gap-2 mb-3 sm:mb-4" {...titleAttr}>
+          <span className="text-[#E60000] font-black text-base sm:text-lg tracking-tighter shrink-0">▶▶</span>
+          <h2 className="text-[15px] sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider leading-tight">
             {title || "EQUIPA TU TALLER"}
           </h2>
         </div>
@@ -253,8 +279,16 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
           />
         </div>
 
-        {/* 3 Banners Row (33% / 33% / 33%) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-4">
+        {/* Mobile/Tablet: Auto-rotating & manual swipeable banner slider */}
+        <div className="lg:hidden mb-3 sm:mb-4">
+          <MobilePromoCardSlider
+            cards={mobileMidCards}
+            ariaLabel="Promociones Equipa Tu Taller"
+          />
+        </div>
+
+        {/* Desktop: 3 Banners Row (33% / 33% / 33%) */}
+        <div className="hidden lg:grid lg:grid-cols-3 gap-4 mb-4">
           {/* Total 530W */}
           <Link
             href={bTotal?.link || "/marca/total"}
@@ -326,27 +360,50 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
         </div>
 
         {/* 5 Columns Product Carousel */}
-        <div className="relative">
+        <div
+          className="relative touch-pan-y overscroll-x-contain"
+          onTouchStart={(e) => {
+            swipeStartX.current = e.touches[0].clientX;
+            didSwipe.current = false;
+            setIsHovered(true);
+          }}
+          onTouchEnd={(e) => {
+            setIsHovered(false);
+            if (swipeStartX.current === null || maxIndex <= 0) {
+              swipeStartX.current = null;
+              return;
+            }
+            const delta = e.changedTouches[0].clientX - swipeStartX.current;
+            swipeStartX.current = null;
+            if (Math.abs(delta) >= 40) {
+              didSwipe.current = true;
+              if (delta < 0) handleNext();
+              else handlePrev();
+            }
+          }}
+        >
           {/* Navigation Prev Button */}
           <button
+            type="button"
             onClick={handlePrev}
             aria-label="Ver productos anteriores"
-            className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-white dark:bg-[#1A1A1A] text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
+            className="touch-manipulation absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-white dark:bg-[#1A1A1A] text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
 
           {/* Navigation Next Button */}
           <button
+            type="button"
             onClick={handleNext}
             aria-label="Ver productos siguientes"
-            className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-white dark:bg-[#1A1A1A] text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
+            className="touch-manipulation absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-white dark:bg-[#1A1A1A] text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
 
           {/* Carousel Viewport */}
-          <div className="overflow-hidden px-1 py-1">
+          <div className="overflow-hidden px-0.5 sm:px-1 py-1">
             <div
               className="flex transition-transform duration-500 ease-out"
               style={{
@@ -367,13 +424,19 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
                 return (
                   <div
                     key={product._id || idx}
-                    className="shrink-0 px-1.5"
+                    className="shrink-0 px-1 sm:px-1.5"
                     style={{ width: `${100 / visibleCount}%` }}
                   >
                     <Link
                       href={`/producto/${product.slug}`}
                       {...prodSanityAttr}
-                      className="group relative bg-white dark:bg-[#1A1A1A] rounded-xl p-3 border border-[#EBEBEB] dark:border-[#2A2A2A] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between h-full min-h-[320px]"
+                      onClick={(e) => {
+                        if (didSwipe.current) {
+                          e.preventDefault();
+                          didSwipe.current = false;
+                        }
+                      }}
+                      className="group relative bg-white dark:bg-[#1A1A1A] rounded-xl p-2.5 sm:p-3 border border-[#EBEBEB] dark:border-[#2A2A2A] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between h-full min-h-[265px] sm:min-h-[320px]"
                     >
                       {/* Top: Discount badge & Wishlist Heart */}
                       <div className="flex items-center justify-between mb-1.5">
@@ -409,7 +472,7 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
 
                       {/* Info */}
                       <div>
-                        <h3 className="text-xs font-bold text-[#1A1A1A] dark:text-white line-clamp-2 leading-snug group-hover:text-[#0056D2] transition-colors">
+                        <h3 className="text-[11px] sm:text-xs font-bold text-[#1A1A1A] dark:text-white line-clamp-2 leading-snug group-hover:text-[#0056D2] transition-colors">
                           {product.name}
                         </h3>
                         <div className="flex items-center gap-1 mt-1">
@@ -435,8 +498,9 @@ export function EquipWorkshopSection({ products, banners, title }: EquipWorkshop
                           </span>
                         </div>
                         <button
+                          type="button"
                           onClick={(e) => handleQuickAdd(e, product)}
-                          className="flex items-center gap-1 bg-[#E60000] hover:bg-[#CC0000] text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase transition-colors shadow-sm active:scale-95"
+                          className="touch-manipulation flex items-center gap-1 bg-[#E60000] hover:bg-[#CC0000] text-white px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold uppercase transition-colors shadow-sm active:scale-95 shrink-0"
                         >
                           <ShoppingCart className="h-3 w-3" />
                           Añadir

@@ -58,21 +58,21 @@ export function ExperienceSection({ banners, title }: ExperienceSectionProps) {
   return (
     <section
       id="vive-la-experiencia"
-      className="py-6 w-full scroll-mt-20"
+      className="py-4 sm:py-5 lg:py-6 w-full scroll-mt-20"
       data-section="Vive la Experiencia iTools"
       data-sanity-doc="promoBanner"
     >
       <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-6">
         {/* Title */}
-        <div className="flex items-center gap-2 mb-4" {...titleAttr}>
-          <span className="text-[#E60000] font-black text-lg tracking-tighter">▶▶</span>
-          <h2 className="text-base sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider">
+        <div className="flex items-center gap-2 mb-3 sm:mb-4" {...titleAttr}>
+          <span className="text-[#E60000] font-black text-base sm:text-lg tracking-tighter shrink-0">▶▶</span>
+          <h2 className="text-[15px] sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider leading-tight">
             {title || "VIVE LA EXPERIENCIA iTOOLS"}
           </h2>
         </div>
 
-        {/* 4 Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* 4 Cards Grid: 2x2 on Mobile, 4 cols on Desktop */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {cards.map((card, idx) => {
             const sanityAttr = getSanityAttr(card.id, "promoBanner", "image");
             return (

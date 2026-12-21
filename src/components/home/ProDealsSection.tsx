@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Star, Heart, ShoppingCart, ChevronLeft, ChevronRight } from "lucide-react";
 import { formatPrice } from "@/lib/format";
@@ -123,13 +123,13 @@ export function ProDealsSection({ products, banners, title }: ProDealsSectionPro
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [visibleCount, setVisibleCount] = useState(4);
+  const swipeStartX = useRef<number | null>(null);
+  const didSwipe = useRef(false);
 
-  // Responsive visible count
+  // Responsive visible count (2 side-by-side on mobile/tablet, 4 on desktop)
   useEffect(() => {
     const updateCount = () => {
-      if (window.innerWidth < 640) {
-        setVisibleCount(1);
-      } else if (window.innerWidth < 1024) {
+      if (window.innerWidth < 1024) {
         setVisibleCount(2);
       } else {
         setVisibleCount(4);
@@ -193,7 +193,7 @@ export function ProDealsSection({ products, banners, title }: ProDealsSectionPro
 
   return (
     <section
-      className="py-6 w-full group/section"
+      className="py-4 sm:py-5 lg:py-6 w-full group/section"
       id="ofertas-para-profesionales"
       data-section="Ofertas Para Profesionales"
       data-sanity-doc="promoBanner"
@@ -202,21 +202,19 @@ export function ProDealsSection({ products, banners, title }: ProDealsSectionPro
     >
       <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-6">
         {/* Section Title */}
-        <div className="flex items-center gap-2 mb-4" {...titleAttr}>
-          <span className="text-[#E60000] font-black text-lg tracking-tighter">▶▶</span>
-          <h2 className="text-base sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider">
+        <div className="flex items-center gap-2 mb-3 sm:mb-4" {...titleAttr}>
+          <span className="text-[#E60000] font-black text-base sm:text-lg tracking-tighter shrink-0">▶▶</span>
+          <h2 className="text-[15px] sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider leading-tight">
             {title || "OFERTAS PARA PROFESIONALES"}
           </h2>
         </div>
 
         {/* 2 50/50 Banners: DeWalt XR vs Milwaukee Forge */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 mb-3 sm:mb-4">
           <Link
             href={b1?.link || "/marca/dewalt"}
             {...attr1}
-            className={`group relative block w-full ${
-              b1?.imageMobile?.asset?.url ? "aspect-[5/4] sm:aspect-auto sm:h-[220px] md:h-[250px]" : "h-[180px] sm:h-[220px] md:h-[250px]"
-            } rounded-xl overflow-hidden shadow-sm border border-[#E0E0E0] dark:border-[#333] transition-transform duration-300 hover:scale-[1.01]`}
+            className="group relative block w-full aspect-[5/4] md:aspect-auto md:h-[250px] rounded-xl overflow-hidden shadow-sm border border-[#E0E0E0] dark:border-[#333] transition-transform duration-300 hover:scale-[1.01]"
           >
             <picture className="w-full h-full block">
               {b1?.imageMobile?.asset?.url && (
@@ -236,9 +234,7 @@ export function ProDealsSection({ products, banners, title }: ProDealsSectionPro
           <Link
             href={b2?.link || "/marca/milwaukee"}
             {...attr2}
-            className={`group relative block w-full ${
-              b2?.imageMobile?.asset?.url ? "aspect-[5/4] sm:aspect-auto sm:h-[220px] md:h-[250px]" : "h-[180px] sm:h-[220px] md:h-[250px]"
-            } rounded-xl overflow-hidden shadow-sm border border-[#E0E0E0] dark:border-[#333] transition-transform duration-300 hover:scale-[1.01]`}
+            className="group relative block w-full aspect-[5/4] md:aspect-auto md:h-[250px] rounded-xl overflow-hidden shadow-sm border border-[#E0E0E0] dark:border-[#333] transition-transform duration-300 hover:scale-[1.01]"
           >
             <picture className="w-full h-full block">
               {b2?.imageMobile?.asset?.url && (
@@ -257,27 +253,50 @@ export function ProDealsSection({ products, banners, title }: ProDealsSectionPro
         </div>
 
         {/* Product Carousel with Auto-Rotation */}
-        <div className="relative">
+        <div
+          className="relative touch-pan-y overscroll-x-contain"
+          onTouchStart={(e) => {
+            swipeStartX.current = e.touches[0].clientX;
+            didSwipe.current = false;
+            setIsHovered(true);
+          }}
+          onTouchEnd={(e) => {
+            setIsHovered(false);
+            if (swipeStartX.current === null || maxIndex <= 0) {
+              swipeStartX.current = null;
+              return;
+            }
+            const delta = e.changedTouches[0].clientX - swipeStartX.current;
+            swipeStartX.current = null;
+            if (Math.abs(delta) >= 40) {
+              didSwipe.current = true;
+              if (delta < 0) handleNext();
+              else handlePrev();
+            }
+          }}
+        >
           {/* Navigation Prev Button */}
           <button
+            type="button"
             onClick={handlePrev}
             aria-label="Ver ofertas anteriores"
-            className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-white dark:bg-[#1A1A1A] text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
+            className="touch-manipulation absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-white dark:bg-[#1A1A1A] text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
 
           {/* Navigation Next Button */}
           <button
+            type="button"
             onClick={handleNext}
             aria-label="Ver ofertas siguientes"
-            className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-white dark:bg-[#1A1A1A] text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
+            className="touch-manipulation absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-white dark:bg-[#1A1A1A] text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
 
           {/* Carousel Viewport */}
-          <div className="overflow-hidden px-1 py-1">
+          <div className="overflow-hidden px-0.5 sm:px-1 py-1">
             <div
               className="flex transition-transform duration-500 ease-out"
               style={{
@@ -298,13 +317,19 @@ export function ProDealsSection({ products, banners, title }: ProDealsSectionPro
                 return (
                   <div
                     key={product._id || idx}
-                    className="shrink-0 px-2"
+                    className="shrink-0 px-1 sm:px-2"
                     style={{ width: `${100 / visibleCount}%` }}
                   >
                     <Link
                       href={`/producto/${product.slug}`}
                       {...prodSanityAttr}
-                      className="group relative bg-white dark:bg-[#1A1A1A] rounded-xl p-3 border border-[#EBEBEB] dark:border-[#2A2A2A] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between h-full min-h-[330px]"
+                      onClick={(e) => {
+                        if (didSwipe.current) {
+                          e.preventDefault();
+                          didSwipe.current = false;
+                        }
+                      }}
+                      className="group relative bg-white dark:bg-[#1A1A1A] rounded-xl p-2.5 sm:p-3 border border-[#EBEBEB] dark:border-[#2A2A2A] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between h-full min-h-[265px] sm:min-h-[330px]"
                     >
                       {/* Top: Discount badge & Wishlist Heart */}
                       <div className="flex items-center justify-between mb-2">
@@ -340,7 +365,7 @@ export function ProDealsSection({ products, banners, title }: ProDealsSectionPro
 
                       {/* Info */}
                       <div>
-                        <h3 className="text-xs font-bold text-[#1A1A1A] dark:text-white line-clamp-2 leading-snug group-hover:text-[#0056D2] transition-colors">
+                        <h3 className="text-[11px] sm:text-xs font-bold text-[#1A1A1A] dark:text-white line-clamp-2 leading-snug group-hover:text-[#0056D2] transition-colors">
                           {product.name}
                         </h3>
                         <div className="flex items-center gap-1 mt-1">
@@ -354,20 +379,21 @@ export function ProDealsSection({ products, banners, title }: ProDealsSectionPro
                       </div>
 
                       {/* Price & Red Add Button */}
-                      <div className="mt-3 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
+                      <div className="mt-2.5 sm:mt-3 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-1.5">
                         <div>
                           {comparePrice && (
                             <span className="text-[10px] text-gray-400 line-through block">
                               {formatPrice(comparePrice)}
                             </span>
                           )}
-                          <span className="text-sm font-black text-[#E60000]">
+                          <span className="text-xs sm:text-sm font-black text-[#E60000]">
                             {formatPrice(displayPrice)}
                           </span>
                         </div>
                         <button
+                          type="button"
                           onClick={(e) => handleQuickAdd(e, product)}
-                          className="flex items-center gap-1 bg-[#E60000] hover:bg-[#CC0000] text-white px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-colors shadow-sm active:scale-95"
+                          className="touch-manipulation flex items-center gap-1 bg-[#E60000] hover:bg-[#CC0000] text-white px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-bold uppercase transition-colors shadow-sm active:scale-95 shrink-0"
                         >
                           <ShoppingCart className="h-3 w-3" />
                           Añadir

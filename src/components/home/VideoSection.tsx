@@ -274,7 +274,7 @@ function VideoPlayerCard({
   return (
     <div
       {...sanityAttr}
-      className="group relative shrink-0 w-[240px] sm:w-auto min-w-[220px] rounded-xl overflow-hidden bg-[#0E0E0E] border border-border dark:border-[#282828] shadow-md hover:shadow-xl hover:border-[#D1001C] transition-all duration-300 flex flex-col"
+      className="group relative shrink-0 w-[235px] sm:w-auto min-w-[215px] snap-start rounded-xl overflow-hidden bg-[#0E0E0E] border border-border dark:border-[#282828] shadow-md hover:shadow-xl hover:border-[#D1001C] transition-all duration-300 flex flex-col"
     >
       {/* Contenedor de Video 9:16 */}
       <div className="relative w-full aspect-[9/16] bg-black overflow-hidden flex items-center justify-center">
@@ -437,19 +437,19 @@ export function VideoSection({
   return (
     <>
       <section
-        className="py-6 md:py-8 bg-white dark:bg-[#111111] border-y border-border dark:border-[#222]"
+        className="py-4 sm:py-6 md:py-8 bg-white dark:bg-[#111111] border-y border-border dark:border-[#222]"
         id="ofertas-en-tendencia"
         data-section="Ofertas en Tendencia"
         data-sanity-doc="videoSection"
       >
         <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-6">
           {/* Cabecera de Sección (Imagen 3) */}
-          <div className="mb-4">
+          <div className="mb-3 sm:mb-4">
             <div className="flex items-center gap-2">
-              <span className="text-[#E60000] font-black text-lg tracking-tighter">▶▶</span>
+              <span className="text-[#E60000] font-black text-base sm:text-lg tracking-tighter shrink-0">▶▶</span>
               <h2
                 {...getSanityAttr(data?._id || "videoSection", "videoSection", "sectionTitle")}
-                className="text-base sm:text-lg font-black text-foreground uppercase tracking-wider"
+                className="text-[15px] sm:text-lg font-black text-foreground uppercase tracking-wider leading-tight"
               >
                 {title || data?.sectionTitle || "VIDEOS DE PRODUCTOS Y PROMOCIONES"}
               </h2>
@@ -463,7 +463,7 @@ export function VideoSection({
           </div>
 
           {/* Grid de 5 Videos (Imagen 3) */}
-          <div className="flex gap-3.5 overflow-x-auto pb-3 scrollbar-hide sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:overflow-visible">
+          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-2 no-scrollbar sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:overflow-visible">
             {videos.map((video, i) => (
               <VideoPlayerCard
                 key={i}

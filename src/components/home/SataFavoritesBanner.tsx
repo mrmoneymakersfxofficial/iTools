@@ -30,9 +30,9 @@ export function SataFavoritesBanner({ banner, banners, title }: SataFavoritesBan
       data-sanity-doc="promoBanner"
     >
       <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-6">
-        <div className="flex items-center gap-2 mb-4" {...titleAttr}>
-          <span className="text-[#E60000] font-black text-lg tracking-tighter">▶▶</span>
-          <h2 className="text-base sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider">
+        <div className="flex items-center gap-2 mb-3 sm:mb-4" {...titleAttr}>
+          <span className="text-[#E60000] font-black text-base sm:text-lg tracking-tighter shrink-0">▶▶</span>
+          <h2 className="text-[15px] sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider leading-tight">
             {title || "FAVORITOS DE LOS PROFESIONALES"}
           </h2>
         </div>

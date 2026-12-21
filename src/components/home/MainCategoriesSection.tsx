@@ -108,7 +108,7 @@ export function MainCategoriesSection({ dealTiles, homeSettings, title }: MainCa
 
   return (
     <section
-      className="py-4 md:py-6"
+      className="py-4 sm:py-5 lg:py-6"
       id="categorias-principales"
       data-section="Categorías Principales"
       data-sanity-doc="dealTile"
@@ -117,12 +117,12 @@ export function MainCategoriesSection({ dealTiles, homeSettings, title }: MainCa
     >
       <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-6">
         {/* Section Title — 100% editable desde Sanity CMS */}
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
           <div className="flex items-center gap-2">
-            <span className="text-[#E60000] font-black text-lg tracking-tighter">▶▶</span>
+            <span className="text-[#E60000] font-black text-base sm:text-lg tracking-tighter shrink-0">▶▶</span>
             <h2
               {...getSanityAttr("homeSettings", "homeSettings", "mainCategoriesTitle")}
-              className="text-base sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider cursor-pointer hover:text-[#E60000] transition-colors"
+              className="text-[15px] sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider leading-tight cursor-pointer hover:text-[#E60000] transition-colors"
             >
               {sectionTitle}
             </h2>
@@ -154,7 +154,7 @@ export function MainCategoriesSection({ dealTiles, homeSettings, title }: MainCa
             type="button"
             onClick={handlePrev}
             aria-label="Anterior"
-            className="absolute -left-1.5 sm:left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md transition-all cursor-pointer"
+            className="touch-manipulation absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md transition-all cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
@@ -162,7 +162,7 @@ export function MainCategoriesSection({ dealTiles, homeSettings, title }: MainCa
             type="button"
             onClick={handleNext}
             aria-label="Siguiente"
-            className="absolute -right-1.5 sm:right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md transition-all cursor-pointer"
+            className="touch-manipulation absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md transition-all cursor-pointer"
           >
             <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>

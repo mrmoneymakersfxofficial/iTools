@@ -112,13 +112,13 @@ export function BestSellersWorkshopSection({ products, backgroundBanner }: BestS
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [visibleCount, setVisibleCount] = useState(4);
+  const swipeStartX = useRef<number | null>(null);
+  const didSwipe = useRef(false);
 
-  // Responsive visible count
+  // Responsive visible count (2 side-by-side on mobile/tablet, 4 on desktop)
   useEffect(() => {
     const updateCount = () => {
-      if (window.innerWidth < 640) {
-        setVisibleCount(1);
-      } else if (window.innerWidth < 1024) {
+      if (window.innerWidth < 1024) {
         setVisibleCount(2);
       } else {
         setVisibleCount(4);
@@ -169,7 +169,7 @@ export function BestSellersWorkshopSection({ products, backgroundBanner }: BestS
 
   return (
     <section
-      className="relative pt-24 sm:pt-28 md:pt-36 pb-8 w-full overflow-hidden group/section"
+      className="relative pt-20 sm:pt-28 md:pt-36 pb-6 sm:pb-8 w-full overflow-hidden group/section"
       id="los-mas-vendidos"
       data-section="Los Más Vendidos"
       data-sanity-doc="product"
@@ -194,27 +194,50 @@ export function BestSellersWorkshopSection({ products, backgroundBanner }: BestS
         <h2 className="sr-only">LOS MAS VENDIDOS</h2>
 
         {/* Carousel Container with Controls */}
-        <div className="relative">
+        <div
+          className="relative touch-pan-y overscroll-x-contain"
+          onTouchStart={(e) => {
+            swipeStartX.current = e.touches[0].clientX;
+            didSwipe.current = false;
+            setIsHovered(true);
+          }}
+          onTouchEnd={(e) => {
+            setIsHovered(false);
+            if (swipeStartX.current === null || maxIndex <= 0) {
+              swipeStartX.current = null;
+              return;
+            }
+            const delta = e.changedTouches[0].clientX - swipeStartX.current;
+            swipeStartX.current = null;
+            if (Math.abs(delta) >= 40) {
+              didSwipe.current = true;
+              if (delta < 0) handleNext();
+              else handlePrev();
+            }
+          }}
+        >
           {/* Navigation Prev Button */}
           <button
+            type="button"
             onClick={handlePrev}
             aria-label="Ver productos anteriores"
-            className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-white/95 dark:bg-black/90 text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
+            className="touch-manipulation absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-white/95 dark:bg-black/90 text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
 
           {/* Navigation Next Button */}
           <button
+            type="button"
             onClick={handleNext}
             aria-label="Ver productos siguientes"
-            className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-white/95 dark:bg-black/90 text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
+            className="touch-manipulation absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-white/95 dark:bg-black/90 text-gray-800 dark:text-white shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-[#E60000] hover:text-white transition-all duration-200 active:scale-95"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
 
           {/* Carousel Viewport */}
-          <div className="overflow-hidden px-1 py-1">
+          <div className="overflow-hidden px-0.5 sm:px-1 py-1">
             <div
               className="flex transition-transform duration-500 ease-out"
               style={{
@@ -235,17 +258,23 @@ export function BestSellersWorkshopSection({ products, backgroundBanner }: BestS
                 return (
                   <div
                     key={product._id || idx}
-                    className="shrink-0 px-2"
+                    className="shrink-0 px-1 sm:px-2"
                     style={{ width: `${100 / visibleCount}%` }}
                   >
                     <Link
                       href={`/producto/${product.slug}`}
                       {...prodSanityAttr}
-                      className="group relative bg-white dark:bg-[#1A1A1A] rounded-xl p-3.5 border border-[#E2E8F0] dark:border-[#2A2A2A] shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between h-full min-h-[330px]"
+                      onClick={(e) => {
+                        if (didSwipe.current) {
+                          e.preventDefault();
+                          didSwipe.current = false;
+                        }
+                      }}
+                      className="group relative bg-white dark:bg-[#1A1A1A] rounded-xl p-2.5 sm:p-3.5 border border-[#E2E8F0] dark:border-[#2A2A2A] shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between h-full min-h-[260px] sm:min-h-[330px]"
                     >
                       {/* Discount Badge */}
                       {discount > 0 && (
-                        <span className="absolute top-2.5 left-2.5 z-10 bg-[#E60000] text-white text-[11px] font-black px-2 py-0.5 rounded shadow-sm">
+                        <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 bg-[#E60000] text-white text-[10px] sm:text-[11px] font-black px-1.5 sm:px-2 py-0.5 rounded shadow-sm">
                           -{discount}%
                         </span>
                       )}
@@ -284,29 +313,30 @@ export function BestSellersWorkshopSection({ products, backgroundBanner }: BestS
                         <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block">
                           {product.brand?.name || "HERRAMIENTA"}
                         </span>
-                        <h3 className="text-xs font-bold text-[#1A1A1A] dark:text-white line-clamp-2 mt-0.5 leading-snug group-hover:text-[#0056D2] transition-colors">
+                        <h3 className="text-[11px] sm:text-xs font-bold text-[#1A1A1A] dark:text-white line-clamp-2 mt-0.5 leading-snug group-hover:text-[#0056D2] transition-colors">
                           {product.name}
                         </h3>
                       </div>
 
                       {/* Price & Action */}
-                      <div className="mt-3 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                      <div className="mt-2.5 sm:mt-3 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-1">
                         <div>
                           {comparePrice && (
                             <span className="text-[10px] text-gray-400 line-through block">
                               {formatPrice(comparePrice)}
                             </span>
                           )}
-                          <span className="text-sm font-black text-[#E60000]">
+                          <span className="text-xs sm:text-sm font-black text-[#E60000]">
                             {formatPrice(displayPrice)}
                           </span>
                         </div>
                         <button
+                          type="button"
                           onClick={(e) => handleQuickAdd(e, product)}
-                          className="h-8 w-8 rounded-lg bg-gray-100 hover:bg-[#E60000] text-gray-600 hover:text-white dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-[#E60000] dark:hover:text-white flex items-center justify-center transition-colors shadow-sm"
+                          className="touch-manipulation h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gray-100 hover:bg-[#E60000] text-gray-600 hover:text-white dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-[#E60000] dark:hover:text-white flex items-center justify-center transition-colors shadow-sm shrink-0"
                           title="Añadir al carrito"
                         >
-                          <ShoppingCart className="h-4 w-4" />
+                          <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         </button>
                       </div>
                     </Link>

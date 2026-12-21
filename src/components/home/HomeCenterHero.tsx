@@ -370,13 +370,11 @@ export function HomeCenterHero({
       </div>
 
       {/* ── 3. Bottom 2 Banners: TALL CARDS ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1 min-h-[260px] sm:min-h-[300px]">
+      <div className="grid grid-cols-2 gap-2.5 flex-1 min-h-0 sm:min-h-[300px]">
         <Link
           href={bottomBannerLeft?.link || "/categoria/rotomartillos"}
           {...leftSanityAttr}
-          className={`group relative block w-full h-full ${
-            bottomBannerLeft?.imageMobile?.asset?.url ? "aspect-square sm:aspect-auto" : "min-h-[260px]"
-          } sm:min-h-[300px] md:min-h-[340px] rounded-lg overflow-hidden border border-[#E0E0E0] dark:border-[#333] shadow-sm transition-transform duration-300 hover:scale-[1.01]`}
+          className="group relative block w-full h-full aspect-[6/7] sm:aspect-auto sm:min-h-[300px] md:min-h-[340px] rounded-lg overflow-hidden border border-[#E0E0E0] dark:border-[#333] shadow-sm transition-transform duration-300 hover:scale-[1.01]"
         >
           <ResponsiveBannerMedia
             desktopUrl={bottomBannerLeft?.image?.asset?.url || "/banners/hero/milwaukee-rotomartillo-tall.webp"}
@@ -388,9 +386,7 @@ export function HomeCenterHero({
         <Link
           href={bottomBannerRight?.link || "/categoria/equipos-especializados"}
           {...rightSanityAttr}
-          className={`group relative block w-full h-full ${
-            bottomBannerRight?.imageMobile?.asset?.url ? "aspect-square sm:aspect-auto" : "min-h-[260px]"
-          } sm:min-h-[300px] md:min-h-[340px] rounded-lg overflow-hidden border border-[#E0E0E0] dark:border-[#333] shadow-sm transition-transform duration-300 hover:scale-[1.01]`}
+          className="group relative block w-full h-full aspect-[6/7] sm:aspect-auto sm:min-h-[300px] md:min-h-[340px] rounded-lg overflow-hidden border border-[#E0E0E0] dark:border-[#333] shadow-sm transition-transform duration-300 hover:scale-[1.01]"
         >
           <ResponsiveBannerMedia
             desktopUrl={bottomBannerRight?.image?.asset?.url || "/banners/hero/preventa-electricista-tall.webp"}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
+import { MobileBrandCarousel } from "@/components/home/MobileBrandCarousel";
 
 import {
   BRAND_SHOWCASE_ORDER,
@@ -111,15 +112,15 @@ function renderGrid(
   subtitle?: string
 ) {
   return (
-    <section className="py-6 bg-[#F8F9FA] dark:bg-[#111111]" id="las-mejores-marcas" data-section="Las Mejores Marcas" data-sanity-doc="homeSettings">
+    <section className="py-4 sm:py-5 lg:py-6 bg-[#F8F9FA] dark:bg-[#111111]" id="las-mejores-marcas" data-section="Las Mejores Marcas" data-sanity-doc="homeSettings">
       <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-6">
         {/* Section Header matching Image 2 — 100% editable from Sanity */}
-        <div className="mb-4">
+        <div className="mb-3 sm:mb-4">
           <div className="flex items-center gap-2">
-            <span className="text-[#E60000] font-black text-lg tracking-tighter">▶▶</span>
+            <span className="text-[#E60000] font-black text-base sm:text-lg tracking-tighter shrink-0">▶▶</span>
             <h2
               {...getSanityAttr("homeSettings", "homeSettings", "brandShowcaseTitle")}
-              className="text-base sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider"
+              className="text-[15px] sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider leading-tight"
             >
               {title || "LAS MEJORES MARCAS PARA TU TRABAJO"}
             </h2>
@@ -132,7 +133,9 @@ function renderGrid(
           </p>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1.5 md:gap-2">
+        <MobileBrandCarousel brands={brands} />
+
+        <div className="hidden md:grid md:grid-cols-6 gap-2">
           {brands.map((brand) => {
             const slug = brand.slug.toLowerCase().trim();
             const config = brand.localConfig || BRAND_CONFIGS[slug];

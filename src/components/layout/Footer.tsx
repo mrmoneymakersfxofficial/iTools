@@ -174,12 +174,12 @@ export function Footer() {
 
       {/* ── Red Social & Payment Trust Strip (100% Editable desde Sanity) ── */}
       <section className="bg-[#E60000] text-white py-3.5 sm:py-4 px-4 shadow-sm" aria-label="Medios de pago y redes sociales">
-        <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-4 sm:gap-6 text-xs sm:text-sm font-bold">
+        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row sm:flex-wrap items-center justify-between gap-3 sm:gap-6 text-xs sm:text-sm font-bold">
           {/* Left: Social */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center gap-2.5 sm:gap-3">
             <span
               {...getSanityAttr("footerConfig", "footerConfig", "socialBarTitle")}
-              className="text-white text-xs sm:text-sm font-bold uppercase tracking-wider"
+              className="text-white text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap"
             >
               {socialBarTitle}
             </span>
@@ -211,16 +211,16 @@ export function Footer() {
           </div>
 
           {/* Center: Medios de pago */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
             <span
               {...getSanityAttr("footerConfig", "footerConfig", "paymentMethodsTitle")}
-              className="text-white text-xs sm:text-sm font-bold uppercase tracking-wider"
+              className="text-white text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap"
             >
               {paymentMethodsTitle}
             </span>
             <div
               {...getSanityAttr("footerConfig", "footerConfig", "paymentMethods")}
-              className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 bg-white px-4 sm:px-5 py-1.5 sm:py-2 rounded-full shadow-md"
+              className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 bg-white px-4 sm:px-5 py-1.5 sm:py-2 rounded-full shadow-md"
             >
               {activePaymentMethods.map((pm, idx) => (
                 <PaymentBadge key={`${pm.name}-${idx}`} method={pm} />
@@ -231,12 +231,12 @@ export function Footer() {
           {/* Right: Tienda 100% Segura */}
           <div
             {...getSanityAttr("footerConfig", "footerConfig", "secureStoreTitle")}
-            className="flex items-center gap-2"
+            className="flex items-center justify-center gap-2"
           >
             <svg viewBox="0 0 24 24" className="w-6 h-6 sm:w-7 sm:h-7 text-[#00C853] shrink-0" fill="currentColor">
               <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
             </svg>
-            <span className="text-white text-xs sm:text-sm font-bold uppercase tracking-wider">{secureStoreTitle}</span>
+            <span className="text-white text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap">{secureStoreTitle}</span>
           </div>
         </div>
       </section>
@@ -381,7 +381,7 @@ export function Footer() {
         {/* ── Bottom Bar: Newsletter + Copyright ───────────────── */}
         <Separator className="border-white/10" />
 
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+        <div className="mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 lg:px-8 lg:py-12">
           {/* Newsletter */}
           <div className="mb-8 text-center lg:mb-10">
             <h3 className="mb-1 text-lg text-white sm:text-xl">

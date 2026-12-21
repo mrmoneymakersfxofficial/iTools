@@ -20,25 +20,23 @@ export function ExclusivePromosSection({ banners, title }: ExclusivePromosSectio
   const titleAttr = getSanityAttr("homeSettings", "homeSettings", "exclusivePromosTitle");
 
   return (
-    <section className="py-6 w-full" id="promociones-exclusivas" data-section="Promociones Exclusivas" data-sanity-doc="promoBanner">
+    <section className="py-4 sm:py-5 lg:py-6 w-full" id="promociones-exclusivas" data-section="Promociones Exclusivas" data-sanity-doc="promoBanner">
       <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-6">
         {/* Title */}
-        <div className="flex items-center gap-2 mb-4" {...titleAttr}>
-          <span className="text-[#E60000] font-black text-lg tracking-tighter">▶▶</span>
-          <h2 className="text-base sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider">
+        <div className="flex items-center gap-2 mb-3 sm:mb-4" {...titleAttr}>
+          <span className="text-[#E60000] font-black text-base sm:text-lg tracking-tighter shrink-0">▶▶</span>
+          <h2 className="text-[15px] sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider leading-tight">
             {title || "PROMOCIONES EXCLUSIVAS"}
           </h2>
         </div>
 
         {/* 2 Large 50/50 Banners */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 mb-3 sm:mb-4">
           {/* Milwaukee Batería Gratis */}
           <Link
             href={b1?.link || "/marca/milwaukee"}
             {...attr1}
-            className={`group relative block w-full ${
-              b1?.imageMobile?.asset?.url ? "aspect-[5/4] sm:aspect-auto sm:h-[220px] md:h-[250px]" : "h-[180px] sm:h-[220px] md:h-[250px]"
-            } rounded-xl overflow-hidden shadow-sm border border-[#E0E0E0] dark:border-[#333] transition-transform duration-300 hover:scale-[1.01]`}
+            className="group relative block w-full aspect-[5/4] md:aspect-auto md:h-[250px] rounded-xl overflow-hidden shadow-sm border border-[#E0E0E0] dark:border-[#333] transition-transform duration-300 hover:scale-[1.01]"
           >
             <picture className="w-full h-full block">
               {b1?.imageMobile?.asset?.url && (
@@ -59,9 +57,7 @@ export function ExclusivePromosSection({ banners, title }: ExclusivePromosSectio
           <Link
             href={b2?.link || "/marca/makita"}
             {...attr2}
-            className={`group relative block w-full ${
-              b2?.imageMobile?.asset?.url ? "aspect-[5/4] sm:aspect-auto sm:h-[220px] md:h-[250px]" : "h-[180px] sm:h-[220px] md:h-[250px]"
-            } rounded-xl overflow-hidden shadow-sm border border-[#E0E0E0] dark:border-[#333] transition-transform duration-300 hover:scale-[1.01]`}
+            className="group relative block w-full aspect-[5/4] md:aspect-auto md:h-[250px] rounded-xl overflow-hidden shadow-sm border border-[#E0E0E0] dark:border-[#333] transition-transform duration-300 hover:scale-[1.01]"
           >
             <picture className="w-full h-full block">
               {b2?.imageMobile?.asset?.url && (

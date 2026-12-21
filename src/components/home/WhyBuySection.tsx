@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 import { PanoramicBannerSlider, collectBannerSlides } from "@/components/home/PanoramicBannerSlider";
+import { MobilePromoCardSlider } from "@/components/home/MobilePromoCardSlider";
 
 interface WhyBuySectionProps {
   banners?: any[];
@@ -21,21 +22,48 @@ export function WhyBuySection({ banners, title }: WhyBuySectionProps) {
   const attrMetabo = getSanityAttr(bMetabo?._id || "promo-banner-why-metabo", "promoBanner", "image");
   const titleAttr = getSanityAttr("homeSettings", "homeSettings", "whyBuyTitle");
 
+  const mobileWhyCards = [
+    {
+      id: bDewalt?._id || "promo-banner-why-dewalt",
+      href: bDewalt?.link || "/marca/dewalt",
+      alt: bDewalt?.title || "DeWalt Amplíe su tiempo de ejecución Dos baterías Gratis",
+      imageUrl: bDewalt?.image?.asset?.url || "/banners/sections/dewalt-promo-33.webp",
+      imageMobileUrl: bDewalt?.imageMobile?.asset?.url,
+      sanityAttr: attrDewalt,
+    },
+    {
+      id: bMakita?._id || "promo-banner-why-makita",
+      href: bMakita?.link || "/marca/makita",
+      alt: bMakita?.title || "Makita Obtén una batería Gratis",
+      imageUrl: bMakita?.image?.asset?.url || "/banners/sections/makita-promo-33.webp",
+      imageMobileUrl: bMakita?.imageMobile?.asset?.url,
+      sanityAttr: attrMakita,
+    },
+    {
+      id: bMetabo?._id || "promo-banner-why-metabo",
+      href: bMetabo?.link || "/categoria/herramientas-inalambricas",
+      alt: bMetabo?.title || "Metabo HPT Potencia tu sistema Batería Gratis",
+      imageUrl: bMetabo?.image?.asset?.url || "/banners/sections/metabo-promo-33.webp",
+      imageMobileUrl: bMetabo?.imageMobile?.asset?.url,
+      sanityAttr: attrMetabo,
+    },
+  ];
+
   return (
     <section
       id="por-que-comprar"
-      className="py-6 w-full scroll-mt-20"
+      className="py-4 sm:py-5 lg:py-6 w-full scroll-mt-20"
       data-section="¿Por Qué Comprar en iTools.pe?"
       data-sanity-doc="promoBanner"
     >
       <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-6">
         {/* Title with left and right red arrows */}
-        <div className="flex items-center gap-2 mb-4" {...titleAttr}>
-          <span className="text-[#E60000] font-black text-lg tracking-tighter">▶▶</span>
-          <h2 className="text-base sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider">
+        <div className="flex items-center gap-2 mb-3 sm:mb-4" {...titleAttr}>
+          <span className="text-[#E60000] font-black text-base sm:text-lg tracking-tighter shrink-0">▶▶</span>
+          <h2 className="text-[15px] sm:text-lg font-black text-[#1A1A1A] dark:text-white uppercase tracking-wider leading-tight">
             {title || "¿POR QUÉ COMPRAR EN iTOOLS.PE?"}
           </h2>
-          <span className="text-[#E60000] font-black text-lg tracking-tighter">◀◀</span>
+          <span className="text-[#E60000] font-black text-base sm:text-lg tracking-tighter shrink-0">◀◀</span>
         </div>
 
         {/* Top Landscape Machinery Slider */}
@@ -53,8 +81,16 @@ export function WhyBuySection({ banners, title }: WhyBuySectionProps) {
           />
         </div>
 
-        {/* 3 Banners Row (33% / 33% / 33%) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        {/* Mobile/Tablet: Auto-rotating & manual swipeable 3-card slider */}
+        <div className="lg:hidden">
+          <MobilePromoCardSlider
+            cards={mobileWhyCards}
+            ariaLabel="Beneficios ¿Por Qué Comprar en iTools.pe?"
+          />
+        </div>
+
+        {/* Desktop: 3 Banners Row (33% / 33% / 33%) */}
+        <div className="hidden lg:grid lg:grid-cols-3 gap-4">
           {/* DeWalt */}
           <Link
             href={bDewalt?.link || "/marca/dewalt"}

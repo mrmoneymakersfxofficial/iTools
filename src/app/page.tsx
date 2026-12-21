@@ -20,7 +20,6 @@ import { SataFavoritesBanner } from "@/components/home/SataFavoritesBanner";
 import { ExperienceSection } from "@/components/home/ExperienceSection";
 import { WhyBuySection } from "@/components/home/WhyBuySection";
 import { PromoPopup } from "@/components/layout/PromoPopup";
-import { HorizontalCategoryMenu } from "@/components/home/HorizontalCategoryMenu";
 import { SectionUrlTracker } from "@/components/layout/SectionUrlTracker";
 import { FlashSaleCountdownCard } from "@/components/home/FlashSaleCountdownCard";
 
@@ -66,9 +65,7 @@ export default async function Home() {
             MOBILE LAYOUT (below lg)
             ═══════════════════════════════════════════════════ */}
         <div className="lg:hidden" data-mobile>
-          <HorizontalCategoryMenu categories={data.categories} />
-
-          <div className="px-3 py-3">
+          <div className="px-3 pt-3 pb-2">
             <HomeCenterHero
               heroBanners={data.heroBanners}
               brandPromoBanners={data.brandPromoBanners}
@@ -77,7 +74,7 @@ export default async function Home() {
           </div>
 
           {/* Flash Sale Cuadro de Tiempo en Mobile */}
-          <div className="px-3 mb-3">
+          <div className="px-3 pb-2">
             <FlashSaleCountdownCard tile={countdownTile} />
           </div>
 
