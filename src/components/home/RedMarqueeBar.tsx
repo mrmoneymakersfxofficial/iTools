@@ -155,14 +155,17 @@ export function RedMarqueeBar({
               key={`${keyPrefix}-${repeatIdx}-${b.id}`}
               href={b.href}
               aria-label={b.text || b.ariaLabel}
-              className="group/btn relative inline-flex items-center justify-center h-[44px] sm:h-[50px] shrink-0 rounded-lg overflow-hidden transition-transform duration-200 hover:scale-105 active:scale-95"
+              style={{ backgroundColor: b.pillBgColor }}
+              className="group/btn relative inline-flex items-center justify-center -skew-x-[14deg] hover:brightness-95 active:scale-95 h-[46px] sm:h-[54px] px-2.5 sm:px-3.5 rounded-lg shadow-[0_4px_14px_rgba(0,0,0,0.18)] border border-white/25 overflow-hidden transition-all duration-200 hover:scale-105 shrink-0"
             >
-              <img
-                src={b.fullImageUrl}
-                alt={b.text || b.ariaLabel}
-                draggable={false}
-                className="h-full w-auto max-w-[300px] object-contain block select-none"
-              />
+              <div className="h-full flex items-center justify-center skew-x-[14deg] py-1">
+                <img
+                  src={b.fullImageUrl}
+                  alt={b.text || b.ariaLabel}
+                  draggable={false}
+                  className="h-full w-auto max-w-[280px] object-contain block select-none"
+                />
+              </div>
             </Link>
           ) : (
             <Link
