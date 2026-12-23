@@ -42,6 +42,13 @@ export default defineType({
       description: "Mensaje promocional en la parte superior.",
     }),
     defineField({
+      name: "categoryBarBgColor",
+      title: "Barra de Categorías — Color de Fondo (Código HEX)",
+      type: "string",
+      initialValue: "#0056D2",
+      description: "Código hexadecimal para cambiar el color de fondo de la barra de categorías (ej: #0056D2, #E60000, #111111). Por defecto: #0056D2.",
+    }),
+    defineField({
       name: "showBrandLogos",
       title: "Mostrar Logos de Marcas en Cabecera",
       type: "boolean",

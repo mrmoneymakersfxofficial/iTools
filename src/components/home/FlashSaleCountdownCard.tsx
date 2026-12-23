@@ -4,6 +4,14 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 
+interface CountdownSlide {
+  _key?: string;
+  title?: string;
+  link?: string;
+  image?: { asset?: { url?: string } };
+  imageMobile?: { asset?: { url?: string } };
+}
+
 interface CountdownTile {
   _id?: string;
   title?: string;
@@ -13,6 +21,7 @@ interface CountdownTile {
   countdownEnd?: string;
   image?: { asset?: { url?: string } };
   imageMobile?: { asset?: { url?: string } };
+  extraSlides?: CountdownSlide[];
 }
 
 interface FlashSaleCountdownCardProps {
@@ -61,80 +70,169 @@ export function FlashSaleCountdownCard({ tile }: FlashSaleCountdownCardProps) {
 
   const pad = (n: number) => n.toString().padStart(2, "0");
   const isCountdownEnabled = tile?.countdownEnabled !== false;
-  const bgImgUrl = tile?.image?.asset?.url;
-  const bgMobileUrl = tile?.imageMobile?.asset?.url;
   const sanityAttr = getSanityAttr(tile?._id || "deal-tile-duo-countdown", "dealTile", "image");
+
+  const bgSlides: CountdownSlide[] = [];
+  if (tile?.image?.asset?.url || tile?.imageMobile?.asset?.url) {
+    bgSlides.push({
+      title: tile.title,
+      link: tile.href,
+      image: tile.image,
+      imageMobile: tile.imageMobile,
+    });
+  }
+  if (Array.isArray(tile?.extraSlides)) {
+    for (const extra of tile.extraSlides) {
+      if (extra?.image?.asset?.url || extra?.imageMobile?.asset?.url) {
+        bgSlides.push(extra);
+      }
+    }
+  }
+
+  const [slideIdx, setSlideIdx] = useState(0);
+  useEffect(() => {
+    if (bgSlides.length <= 1) return;
+    const timer = setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % bgSlides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [bgSlides.length]);
+
+  const activeSlide = bgSlides.length > 0 ? bgSlides[slideIdx % bgSlides.length] : null;
+  const bgImgUrl = activeSlide?.image?.asset?.url;
+  const bgMobileUrl = activeSlide?.imageMobile?.asset?.url;
+  const activeMobileBg = bgMobileUrl || bgImgUrl;
 
   return (
     <Link
-      href={tile?.href || "/categoria/combos"}
+      href={activeSlide?.link || tile?.href || "/categoria/combos"}
       {...sanityAttr}
       className="group relative block w-full rounded-xl lg:rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.01] hover:shadow-lg shadow-sm bg-[#004FD6]"
     >
-      {/* Mobile sleek horizontal strip matching mobile spec */}
-      <div className="lg:hidden flex items-center justify-between gap-2.5 px-3 py-2.5 bg-gradient-to-r from-[#0044BD] via-[#0052E0] to-[#0044BD]">
-        <div className="flex flex-col items-center justify-center shrink-0">
-          <div className="flex items-center gap-1 leading-none">
-            <span className="text-white font-black text-sm tracking-tight uppercase">
-              PROMOS
-            </span>
-            <span className="bg-[#E60000] text-white font-black text-xs px-1.5 py-0.5 rounded uppercase tracking-tight shadow-xs">
-              EXPRESS
-            </span>
-          </div>
-          <span className="text-[9px] font-bold text-white/95 uppercase tracking-wider mt-1 leading-none">
-            ¡COMPRA AHORA!
-          </span>
+      {/* Mobile strip: uses uploaded mobile/desktop background slider image with ONLY countdown boxes fixed on right */}
+      {activeMobileBg ? (
+        <div className="lg:hidden relative w-full min-h-[66px] flex items-center justify-end overflow-hidden">
+          <img
+            src={activeMobileBg}
+            alt={activeSlide?.title || tile?.title || "Promos Express"}
+            className="w-full h-auto min-h-[66px] object-cover object-left block"
+          />
+
+          {isCountdownEnabled && (
+            <div className="absolute inset-y-0 right-2.5 sm:right-3 z-10 flex items-center justify-end w-[53%] max-w-[196px]">
+              <div className="flex items-center justify-end gap-1 w-full">
+                <div className="flex-1 max-w-[54px] bg-white text-neutral-900 rounded-lg py-1 px-1 shadow-md flex flex-col items-center justify-center border border-black/5">
+                  <span
+                    suppressHydrationWarning
+                    className="text-sm font-black leading-none tracking-tight tabular-nums text-neutral-900"
+                  >
+                    {pad(timeLeft.hours)}
+                  </span>
+                  <span className="text-[7.5px] font-bold text-neutral-500 uppercase tracking-wider mt-0.5 leading-none">
+                    HRS
+                  </span>
+                </div>
+
+                <span className="text-white font-black text-sm leading-none select-none pb-0.5 drop-shadow-xs">
+                  :
+                </span>
+
+                <div className="flex-1 max-w-[54px] bg-white text-neutral-900 rounded-lg py-1 px-1 shadow-md flex flex-col items-center justify-center border border-black/5">
+                  <span
+                    suppressHydrationWarning
+                    className="text-sm font-black leading-none tracking-tight tabular-nums text-neutral-900"
+                  >
+                    {pad(timeLeft.minutes)}
+                  </span>
+                  <span className="text-[7.5px] font-bold text-neutral-500 uppercase tracking-wider mt-0.5 leading-none">
+                    MIN
+                  </span>
+                </div>
+
+                <span className="text-white font-black text-sm leading-none select-none pb-0.5 drop-shadow-xs">
+                  :
+                </span>
+
+                <div className="flex-1 max-w-[54px] bg-white text-neutral-900 rounded-lg py-1 px-1 shadow-md flex flex-col items-center justify-center border border-black/5">
+                  <span
+                    suppressHydrationWarning
+                    className="text-sm font-black leading-none tracking-tight tabular-nums text-neutral-900"
+                  >
+                    {pad(timeLeft.seconds)}
+                  </span>
+                  <span className="text-[7.5px] font-bold text-neutral-500 uppercase tracking-wider mt-0.5 leading-none">
+                    SEG
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-
-        {isCountdownEnabled && (
-          <div className="flex items-center justify-end gap-1.5 flex-1 min-w-0">
-            <div className="flex-1 max-w-[56px] bg-white text-neutral-900 rounded-lg py-1.5 px-1 shadow-sm flex flex-col items-center justify-center border border-black/5">
-              <span
-                suppressHydrationWarning
-                className="text-sm font-black leading-none tracking-tight tabular-nums text-neutral-900"
-              >
-                {pad(timeLeft.hours)}
+      ) : (
+        <div className="lg:hidden flex items-center justify-between gap-2.5 px-3 py-2.5 bg-gradient-to-r from-[#0044BD] via-[#0052E0] to-[#0044BD]">
+          <div className="flex flex-col items-center justify-center shrink-0">
+            <div className="flex items-center gap-1 leading-none">
+              <span className="text-white font-black text-sm tracking-tight uppercase">
+                PROMOS
               </span>
-              <span className="text-[7.5px] font-bold text-neutral-500 uppercase tracking-wider mt-0.5 leading-none">
-                HRS
+              <span className="bg-[#E60000] text-white font-black text-xs px-1.5 py-0.5 rounded uppercase tracking-tight shadow-xs">
+                EXPRESS
               </span>
             </div>
-
-            <span className="text-white font-black text-sm leading-none select-none pb-0.5">
-              :
+            <span className="text-[9px] font-bold text-white/95 uppercase tracking-wider mt-1 leading-none">
+              ¡COMPRA AHORA!
             </span>
-
-            <div className="flex-1 max-w-[56px] bg-white text-neutral-900 rounded-lg py-1.5 px-1 shadow-sm flex flex-col items-center justify-center border border-black/5">
-              <span
-                suppressHydrationWarning
-                className="text-sm font-black leading-none tracking-tight tabular-nums text-neutral-900"
-              >
-                {pad(timeLeft.minutes)}
-              </span>
-              <span className="text-[7.5px] font-bold text-neutral-500 uppercase tracking-wider mt-0.5 leading-none">
-                MIN
-              </span>
-            </div>
-
-            <span className="text-white font-black text-sm leading-none select-none pb-0.5">
-              :
-            </span>
-
-            <div className="flex-1 max-w-[56px] bg-white text-neutral-900 rounded-lg py-1.5 px-1 shadow-sm flex flex-col items-center justify-center border border-black/5">
-              <span
-                suppressHydrationWarning
-                className="text-sm font-black leading-none tracking-tight tabular-nums text-neutral-900"
-              >
-                {pad(timeLeft.seconds)}
-              </span>
-              <span className="text-[7.5px] font-bold text-neutral-500 uppercase tracking-wider mt-0.5 leading-none">
-                SEG
-              </span>
-            </div>
           </div>
-        )}
-      </div>
+
+          {isCountdownEnabled && (
+            <div className="flex items-center justify-end gap-1.5 flex-1 min-w-0">
+              <div className="flex-1 max-w-[56px] bg-white text-neutral-900 rounded-lg py-1.5 px-1 shadow-sm flex flex-col items-center justify-center border border-black/5">
+                <span
+                  suppressHydrationWarning
+                  className="text-sm font-black leading-none tracking-tight tabular-nums text-neutral-900"
+                >
+                  {pad(timeLeft.hours)}
+                </span>
+                <span className="text-[7.5px] font-bold text-neutral-500 uppercase tracking-wider mt-0.5 leading-none">
+                  HRS
+                </span>
+              </div>
+
+              <span className="text-white font-black text-sm leading-none select-none pb-0.5">
+                :
+              </span>
+
+              <div className="flex-1 max-w-[56px] bg-white text-neutral-900 rounded-lg py-1.5 px-1 shadow-sm flex flex-col items-center justify-center border border-black/5">
+                <span
+                  suppressHydrationWarning
+                  className="text-sm font-black leading-none tracking-tight tabular-nums text-neutral-900"
+                >
+                  {pad(timeLeft.minutes)}
+                </span>
+                <span className="text-[7.5px] font-bold text-neutral-500 uppercase tracking-wider mt-0.5 leading-none">
+                  MIN
+                </span>
+              </div>
+
+              <span className="text-white font-black text-sm leading-none select-none pb-0.5">
+                :
+              </span>
+
+              <div className="flex-1 max-w-[56px] bg-white text-neutral-900 rounded-lg py-1.5 px-1 shadow-sm flex flex-col items-center justify-center border border-black/5">
+                <span
+                  suppressHydrationWarning
+                  className="text-sm font-black leading-none tracking-tight tabular-nums text-neutral-900"
+                >
+                  {pad(timeLeft.seconds)}
+                </span>
+                <span className="text-[7.5px] font-bold text-neutral-500 uppercase tracking-wider mt-0.5 leading-none">
+                  SEG
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Desktop sidebar countdown card */}
       <div className="hidden lg:block">

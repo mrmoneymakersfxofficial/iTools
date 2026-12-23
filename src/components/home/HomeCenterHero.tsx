@@ -67,9 +67,13 @@ function ResponsiveBannerMedia({
   alt: string;
 }) {
   return (
-    <picture className="w-full h-full block">
-      {mobileUrl && <source media="(max-width: 640px)" srcSet={mobileUrl} />}
-      <img src={desktopUrl} alt={alt} className="w-full h-full object-cover" />
+    <picture className="w-full sm:h-full block">
+      {mobileUrl && <source media="(max-width: 639px)" srcSet={mobileUrl} />}
+      <img
+        src={desktopUrl}
+        alt={alt}
+        className="w-full h-auto sm:h-full object-cover object-center block"
+      />
     </picture>
   );
 }
@@ -213,11 +217,7 @@ export function HomeCenterHero({
             handleSwipeEnd(e.clientX, topSwipeStartX, topDidSwipe, topSlides.length, setTopIndex);
           }
         }}
-        className={`group relative w-full touch-pan-y overscroll-x-contain select-none ${
-          currentTop?.imageMobile?.asset?.url
-            ? "aspect-[4/3] sm:aspect-auto sm:h-[240px] md:h-[280px]"
-            : "h-[180px] sm:h-[240px] md:h-[280px]"
-        } shrink-0 rounded-lg overflow-hidden border border-[#E0E0E0] dark:border-[#333] shadow-sm`}
+        className="group relative w-full touch-pan-y overscroll-x-contain select-none h-auto sm:h-[240px] md:h-[280px] shrink-0 rounded-lg overflow-hidden border border-[#E0E0E0] dark:border-[#333] shadow-sm"
       >
         <Link
           href={currentTop?.link || "/marca/dewalt"}
@@ -228,7 +228,7 @@ export function HomeCenterHero({
               topDidSwipe.current = false;
             }
           }}
-          className="block w-full h-full transition-transform duration-300 hover:scale-[1.005]"
+          className="block w-full sm:h-full transition-transform duration-300 hover:scale-[1.005]"
         >
           <ResponsiveBannerMedia
             desktopUrl={currentTop?.image?.asset?.url || "/banners/hero/dewalt-toughcase.webp"}
@@ -245,9 +245,9 @@ export function HomeCenterHero({
             }
           }}
           aria-label="Slide anterior"
-          className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-90 hover:opacity-100 transition-all cursor-pointer"
+          className="touch-manipulation absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-10 w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-black/40 sm:bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
         >
-          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
+          <ChevronLeft className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
         </button>
         <button
           type="button"
@@ -257,9 +257,9 @@ export function HomeCenterHero({
             }
           }}
           aria-label="Siguiente slide"
-          className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-90 hover:opacity-100 transition-all cursor-pointer"
+          className="touch-manipulation absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-10 w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-black/40 sm:bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
         >
-          <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
+          <ChevronRight className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
         </button>
         {topSlides.length > 1 && (
           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-black/40 px-2.5 py-1 rounded-full backdrop-blur-sm">
@@ -307,11 +307,7 @@ export function HomeCenterHero({
             handleSwipeEnd(e.clientX, midSwipeStartX, midDidSwipe, midSlides.length, setMidIndex);
           }
         }}
-        className={`group relative w-full touch-pan-y overscroll-x-contain select-none ${
-          currentMid?.imageMobile?.asset?.url
-            ? "aspect-[3/1] sm:aspect-auto sm:h-[88px]"
-            : "h-[75px] sm:h-[88px]"
-        } shrink-0 rounded-lg overflow-hidden border border-[#E0E0E0] dark:border-[#333] shadow-sm`}
+        className="group relative w-full touch-pan-y overscroll-x-contain select-none h-auto sm:h-[88px] shrink-0 rounded-lg overflow-hidden border border-[#E0E0E0] dark:border-[#333] shadow-sm"
       >
         <Link
           href={
@@ -325,7 +321,7 @@ export function HomeCenterHero({
               midDidSwipe.current = false;
             }
           }}
-          className="block w-full h-full transition-transform duration-300 hover:scale-[1.005]"
+          className="block w-full sm:h-full transition-transform duration-300 hover:scale-[1.005]"
         >
           <ResponsiveBannerMedia
             desktopUrl={currentMid?.image?.asset?.url || "/banners/hero/milwaukee-combo-mid.webp"}
@@ -339,17 +335,17 @@ export function HomeCenterHero({
               type="button"
               onClick={() => setMidIndex((prev) => (prev - 1 + midSlides.length) % midSlides.length)}
               aria-label="Banner medio anterior"
-              className="touch-manipulation absolute left-1.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
+              className="touch-manipulation absolute left-1 top-1/2 -translate-y-1/2 z-10 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-black/40 sm:bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
             <button
               type="button"
               onClick={() => setMidIndex((prev) => (prev + 1) % midSlides.length)}
               aria-label="Siguiente banner medio"
-              className="touch-manipulation absolute right-1.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
+              className="touch-manipulation absolute right-1 top-1/2 -translate-y-1/2 z-10 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-black/40 sm:bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
             <div className="absolute bottom-1.5 right-2.5 z-10 flex items-center gap-1 bg-black/40 px-2 py-0.5 rounded-full">
               {midSlides.map((s, idx) => (

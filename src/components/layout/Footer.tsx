@@ -194,16 +194,16 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.label}
-                  className="h-8 w-8 rounded-full bg-white text-[#E60000] flex items-center justify-center hover:scale-110 shadow-sm transition-transform overflow-hidden"
+                  className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-white text-[#E60000] flex items-center justify-center hover:scale-110 shadow-sm transition-transform overflow-hidden p-1.5"
                 >
                   {social.customIconUrl ? (
                     <img
                       src={social.customIconUrl}
                       alt={social.label}
-                      className="h-5 w-5 object-contain"
+                      className="h-6 w-6 sm:h-7 sm:w-7 object-contain"
                     />
                   ) : (
-                    <social.icon className="h-4.5 w-4.5" />
+                    <social.icon className="h-5 w-5 sm:h-6 sm:w-6" />
                   )}
                 </a>
               ))}
@@ -220,7 +220,7 @@ export function Footer() {
             </span>
             <div
               {...getSanityAttr("footerConfig", "footerConfig", "paymentMethods")}
-              className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 bg-white px-4 sm:px-5 py-1.5 sm:py-2 rounded-full shadow-md"
+              className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 bg-white px-5 sm:px-7 py-2.5 sm:py-3 rounded-full shadow-md"
             >
               {activePaymentMethods.map((pm, idx) => (
                 <PaymentBadge key={`${pm.name}-${idx}`} method={pm} />

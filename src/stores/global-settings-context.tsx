@@ -39,6 +39,7 @@ export type HeaderConfig = {
   badge1?: string;
   badge2?: string;
   announcementBar?: string;
+  categoryBarBgColor?: string;
   showBrandLogos?: boolean;
   brandLogos?: { name?: string; slug?: string; logo?: any; order?: number }[];
 };

@@ -12,10 +12,16 @@ const IToolsAssistant = dynamic(
   { ssr: false }
 );
 
+const CompareBarAndModal = dynamic(
+  () => import("@/components/product/CompareBarAndModal").then((m) => ({ default: m.CompareBarAndModal })),
+  { ssr: false }
+);
+
 export function DynamicClientWidgets() {
   return (
     <>
       <ProductQuickView />
+      <CompareBarAndModal />
       <IToolsAssistant />
     </>
   );

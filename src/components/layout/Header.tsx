@@ -59,6 +59,7 @@ import type { Product, Category } from "@/types";
 import { cn } from "@/lib/utils";
 import { useGlobalSettings } from "@/stores/global-settings-context";
 import { getSanityAttr } from "@/lib/sanity/visual-attributes";
+import { normalizeHexColor } from "@/lib/constants/brands";
 import { officialCategories } from "@/lib/official-categories";
 import { urlFor } from "@/sanity/image";
 import Image from "next/image";
@@ -80,6 +81,7 @@ interface HeaderConfigData {
   badge1?: string;
   badge2?: string;
   announcementBar?: string;
+  categoryBarBgColor?: string;
   showBrandLogos?: boolean;
   brandLogos?: BrandLogoItem[];
 }
@@ -445,8 +447,10 @@ const fallbackHeaderCategories: Category[] = [
 
 /** Category Nav Bar - horizontal list of categories with rich submenus on click and hover */
 function HeaderCategoryBar({ categories }: { categories: Category[] }) {
+  const { headerConfig } = useGlobalSettings();
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const categoryBarBgColor = normalizeHexColor(headerConfig?.categoryBarBgColor) || "#0056D2";
 
   // Close when clicking outside
   useEffect(() => {
@@ -477,7 +481,9 @@ function HeaderCategoryBar({ categories }: { categories: Category[] }) {
   return (
     <nav
       ref={barRef}
-      className="hidden md:block bg-[#0056D2] relative z-20 overflow-visible shadow-sm"
+      style={{ backgroundColor: categoryBarBgColor }}
+      {...getSanityAttr("headerConfig", "headerConfig", "categoryBarBgColor")}
+      className="hidden md:block relative z-20 overflow-visible shadow-sm"
       aria-label="Categorías principales"
     >
       <div className="w-full mx-auto max-w-[1440px] px-2 sm:px-3 flex items-center justify-center gap-1 md:gap-1.5 lg:gap-2.5 xl:gap-3 py-1 overflow-visible relative">
@@ -555,8 +561,8 @@ function HeaderCategoryItem({
         aria-expanded={isOpen}
         aria-haspopup={hasSubmenu}
         className={cn(
-          "flex items-center gap-1 px-2 lg:px-2.5 py-1.5 text-[11px] lg:text-[12px] xl:text-[12.5px] font-bold uppercase tracking-tight text-white hover:text-white/90 hover:bg-[#0047b3] transition-all whitespace-nowrap cursor-pointer rounded-sm",
-          isOpen && "bg-[#0047b3] text-white"
+          "flex items-center gap-1 px-2 lg:px-2.5 py-1.5 text-[11px] lg:text-[12px] xl:text-[12.5px] font-bold uppercase tracking-tight text-white hover:text-white/95 hover:bg-black/15 transition-all whitespace-nowrap cursor-pointer rounded-sm",
+          isOpen && "bg-black/20 text-white"
         )}
       >
         <span>{category.name}</span>

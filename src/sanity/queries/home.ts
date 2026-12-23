@@ -297,6 +297,7 @@ export const headerConfigQuery = `coalesce(
   badge1,
   badge2,
   announcementBar,
+  categoryBarBgColor,
   showBrandLogos,
   brandLogos[] {
     name,

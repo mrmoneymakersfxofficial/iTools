@@ -26,6 +26,7 @@ import {
   ZoomIn,
   Store,
   MapPin,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -291,7 +292,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
   const { toggleItem, isWishlisted } = useWishlistStore();
   const productIdentifier = product.id || (product as any)._id || product.slug;
   const wishlisted = isWishlisted(product.id) || isWishlisted(product.slug) || isWishlisted((product as any)._id);
-  const { addItem: addToCompare, isInCompare } = useCompareStore();
+  const { addItem: addToCompare, isInCompare, openModal: openCompareModal } = useCompareStore();
   const inCompare = isInCompare(product.slug || product.id);
 
   const { finalPrice, originalStrikethrough, discountPercent: discount } = computeProductPricing(product);
@@ -547,12 +548,12 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                         <Badge variant="destructive" className="w-fit">Agotado</Badge>
                       )}
 
-                      {/* SKU & Code (Prominent & Larger font) */}
-                      <div {...getSanityAttr(productIdentifier, "product", "sku")} className="flex items-center gap-2 pt-1">
+                      {/* SKU & Code (Siempre en mayúsculas) */}
+                      <div {...getSanityAttr(productIdentifier, "product", "sku")} className="flex items-center gap-2 pt-1 uppercase">
                         <span className="text-base font-bold text-gray-500 dark:text-gray-400">
                           SKU:
                         </span>
-                        <span className="text-base sm:text-lg font-mono font-bold text-gray-800 dark:text-gray-100 select-all">
+                        <span className="text-base sm:text-lg font-mono font-bold text-gray-800 dark:text-gray-100 uppercase select-all">
                           {product.sku}
                         </span>
                       </div>
@@ -604,30 +605,27 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                 ];
 
                 return (
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-neutral-50 dark:bg-[#141414] border border-neutral-200 dark:border-[#2a2a2a] shadow-xs">
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-800 dark:text-neutral-200 uppercase tracking-wider">
-                        <Store className="w-4 h-4 text-itools-blue" />
-                        <span>Disponibilidad en Tiendas</span>
-                      </div>
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-neutral-50 dark:bg-[#141414] border border-neutral-200 dark:border-[#2a2a2a] shadow-xs flex flex-col sm:flex-row sm:items-center gap-2.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-neutral-800 dark:text-neutral-200 uppercase tracking-wider shrink-0 sm:max-w-[130px] leading-tight">
+                      <Store className="w-4 h-4 text-itools-blue shrink-0" />
+                      <span>Disponibilidad en Tiendas</span>
                     </div>
-                    {/* Una debajo de la otra (OBSERVACIONES 2) */}
-                    <div className="flex flex-col gap-1.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1">
                       {allowedBranches.map((b) => {
                         const hasStock = b.stock > 0;
                         return (
                           <div
                             key={b.officeId}
                             className={cn(
-                              "flex items-center justify-between p-2 rounded-lg border transition-colors",
+                              "flex flex-col justify-between gap-1.5 p-2 rounded-lg border transition-colors",
                               hasStock
                                 ? "bg-white dark:bg-[#1c1c1c] border-neutral-200 dark:border-[#333]"
                                 : "bg-neutral-100/60 dark:bg-[#181818] border-neutral-200/50 dark:border-[#252525] opacity-75"
                             )}
                           >
-                            <div className="flex items-center gap-2 min-w-0 pr-2">
-                              <MapPin className={cn("w-3.5 h-3.5 shrink-0", hasStock ? "text-emerald-500" : "text-neutral-400")} />
-                              <div className="truncate">
+                            <div className="flex items-start gap-1.5 min-w-0">
+                              <MapPin className={cn("w-3.5 h-3.5 shrink-0 mt-0.5", hasStock ? "text-emerald-500" : "text-neutral-400")} />
+                              <div className="min-w-0">
                                 <p className="font-semibold text-xs text-neutral-800 dark:text-neutral-100 truncate">
                                   {b.officeName}
                                 </p>
@@ -636,7 +634,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                                 </p>
                               </div>
                             </div>
-                            <div className="shrink-0 text-right">
+                            <div>
                               {hasStock ? (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                                   Disponible
@@ -655,15 +653,8 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                 );
               })()}
 
-              {/* ── SELECCIÓN DEL MÉTODO DE ENTREGA (OBSERVACIONES 2 - Pág 2) ── */}
-              <div className="space-y-1.5 mt-1">
-                <div className="text-xs sm:text-sm font-medium text-foreground">
-                  Método de entrega seleccionado:{" "}
-                  <span className="font-black text-[#E60000]">
-                    {deliveryMethod === "envio" ? "Envío" : "Recoger en tienda"}
-                  </span>
-                </div>
-
+              {/* ── SELECCIÓN DEL MÉTODO DE ENTREGA (Estructura Actual con Banner Dinámico) ── */}
+              <div className="space-y-2 mt-1">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {/* Opción 1: Envío */}
                   <button
@@ -676,7 +667,6 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                         : "border-gray-200 dark:border-[#333] hover:border-gray-300 dark:hover:border-[#444] bg-white dark:bg-[#141414]"
                     )}
                   >
-                    {/* Radio indicator */}
                     <div className="shrink-0 flex items-center justify-center">
                       <div className={cn(
                         "w-4 h-4 rounded-full border-2 flex items-center justify-center",
@@ -687,7 +677,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                     </div>
 
                     <div className="shrink-0 text-[#E60000]">
-                      <Truck className="h-6 w-6" />
+                      <Truck className="h-5 w-5" />
                     </div>
 
                     <div className="min-w-0">
@@ -711,7 +701,6 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                         : "border-gray-200 dark:border-[#333] hover:border-gray-300 dark:hover:border-[#444] bg-white dark:bg-[#141414]"
                     )}
                   >
-                    {/* Radio indicator */}
                     <div className="shrink-0 flex items-center justify-center">
                       <div className={cn(
                         "w-4 h-4 rounded-full border-2 flex items-center justify-center",
@@ -722,7 +711,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                     </div>
 
                     <div className="shrink-0 text-gray-700 dark:text-gray-300">
-                      <Store className="h-6 w-6" />
+                      <Store className="h-5 w-5" />
                     </div>
 
                     <div className="min-w-0">
@@ -735,24 +724,72 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                     </div>
                   </button>
                 </div>
+
+                {/* Franja dinámica informativa debajo del método seleccionado */}
+                {deliveryMethod === "tienda" ? (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-[#F0F6FF] dark:bg-blue-950/30 border border-[#DBEAFE] dark:border-blue-900/40 px-3 py-2.5">
+                    <div className="flex items-start sm:items-center gap-2 min-w-0">
+                      <MapPin className="w-4 h-4 text-[#E60000] shrink-0 mt-0.5 sm:mt-0" />
+                      <div className="min-w-0 text-xs leading-snug">
+                        <p className="font-bold text-foreground">
+                          Retira tu pedido en nuestra tienda física:
+                        </p>
+                        <p className="text-muted-foreground">
+                          Av. Universitaria 4974, Los Olivos – Lima
+                        </p>
+                      </div>
+                    </div>
+                    <a
+                      href="https://maps.google.com/?q=Av.+Universitaria+4974,+Los+Olivos,+Lima"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0056D2] hover:bg-[#0044AD] text-white text-xs font-bold shrink-0 transition-colors"
+                    >
+                      <MapPin className="w-3.5 h-3.5" />
+                      <span>Cómo llegar</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                ) : (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-[#F0F6FF] dark:bg-blue-950/30 border border-[#DBEAFE] dark:border-blue-900/40 px-3 py-2.5">
+                    <div className="flex items-start sm:items-center gap-2 min-w-0">
+                      <Package className="w-4 h-4 text-[#0056D2] shrink-0 mt-0.5 sm:mt-0" />
+                      <div className="min-w-0 text-xs leading-snug">
+                        <p className="font-bold text-foreground">
+                          Envío a todo el Perú
+                        </p>
+                        <p className="text-muted-foreground">
+                          Realizamos envíos a nivel nacional con Shalom, Marvisur y Olva.
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      href="/envios-y-devoluciones"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#1a1a1a] hover:bg-gray-50 text-foreground border border-gray-300 dark:border-[#333] text-xs font-bold shrink-0 transition-colors"
+                    >
+                      <Truck className="w-3.5 h-3.5 text-[#0056D2]" />
+                      <span>Conoce más sobre envíos</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </Link>
+                  </div>
+                )}
               </div>
 
-              {/* Actions: Compact Layout */}
+              {/* Actions: Single Row Layout matching Reference */}
               <div className="space-y-2 mt-1">
-                {/* Row 1: Quantity counter + [ Agregar Carrito ] (RED #E60000) */}
-                <div className="flex gap-2.5">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                   <div className={cn(
-                    "flex items-center border border-gray-300 dark:border-[#333] rounded-xl bg-white dark:bg-[#1a1a1a] h-11 shadow-xs",
+                    "flex items-center border border-gray-300 dark:border-[#333] rounded-xl bg-white dark:bg-[#1a1a1a] h-11 shadow-xs shrink-0",
                     isOutOfStock && "opacity-50 pointer-events-none"
                   )}>
                     <button
                       type="button"
                       disabled={isOutOfStock || quantity <= 1}
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="h-full w-10 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-l-xl text-lg font-bold"
+                      className="h-full w-9 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-l-xl text-lg font-bold"
                       aria-label="Disminuir cantidad"
                     >
-                      <Minus className="h-4 w-4" />
+                      <Minus className="h-3.5 w-3.5" />
                     </button>
                     <input
                       type="number"
@@ -765,30 +802,27 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                         if (isNaN(val)) return;
                         setQuantity(Math.min(availableStock, Math.max(1, val)));
                       }}
-                      className="w-11 text-center text-base font-bold tabular-nums text-foreground bg-transparent border-0 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-10 text-center text-sm font-bold tabular-nums text-foreground bg-transparent border-0 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                     <button
                       type="button"
                       disabled={isOutOfStock || quantity >= availableStock}
                       onClick={() => setQuantity(Math.min(availableStock, quantity + 1))}
-                      className="h-full w-10 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-r-xl text-lg font-bold"
+                      className="h-full w-9 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-r-xl text-lg font-bold"
                       aria-label="Aumentar cantidad"
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
                   <Button
                     onClick={handleAddToCart}
                     disabled={isOutOfStock}
-                    className="flex-1 bg-[#E60000] hover:bg-[#CC0000] disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold h-11 text-sm sm:text-base rounded-xl shadow-sm transition-all active:scale-[0.98]"
+                    className="flex-1 min-w-[130px] bg-[#E60000] hover:bg-[#CC0000] disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold h-11 text-xs sm:text-sm rounded-xl shadow-sm transition-all active:scale-[0.98]"
                   >
-                    {isOutOfStock ? "Agotado" : "Agregar Carrito"}
+                    {isOutOfStock ? "Agotado" : "Agregar carrito"}
                   </Button>
-                </div>
 
-                {/* Row 2: [ Comprar Ahora ] (BLUE #0056D2) + WhatsApp (GREEN SQUARE #25D366) */}
-                <div className="flex gap-2.5">
                   <Button
                     onClick={() => {
                       if (isOutOfStock) return;
@@ -796,9 +830,9 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                       window.location.href = "/checkout";
                     }}
                     disabled={isOutOfStock}
-                    className="flex-1 bg-[#0056D2] hover:bg-[#0047BA] disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold h-11 text-sm sm:text-base rounded-xl shadow-sm transition-all active:scale-[0.98]"
+                    className="flex-1 min-w-[125px] bg-[#0056D2] hover:bg-[#0047BA] disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold h-11 text-xs sm:text-sm rounded-xl shadow-sm transition-all active:scale-[0.98]"
                   >
-                    Comprar Ahora
+                    Comprar ahora
                   </Button>
 
                   <a
@@ -843,19 +877,32 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                   <button
                     type="button"
                     onClick={() => {
+                      if (inCompare) {
+                        openCompareModal();
+                        return;
+                      }
                       addToCompare({
+                        id: productIdentifier,
                         slug: product.slug || product.id,
                         name: product.name,
+                        sku: product.sku,
                         price: finalPrice,
                         salePrice: originalStrikethrough || undefined,
-                        image: safeUrlFor(product.image, 100),
-                        brand: product.brand?.name,
-                        specs: product.specs,
+                        comparePrice: originalStrikethrough || null,
+                        discountPercent: discount,
+                        inStock: !isOutOfStock,
+                        image: safeUrlFor(product.image, 180),
+                        brand: resolveProductBrand(product).name,
+                        shortDescription: product.shortDescription,
+                        features: Array.isArray((product as { features?: string[] }).features)
+                          ? (product as { features?: string[] }).features
+                          : undefined,
+                        specs: product.specs as Record<string, string> | undefined,
                       });
-                      toast({ title: inCompare ? "Ya está en comparación" : "Añadido a comparación", description: product.name });
+                      toast({ title: "Añadido a comparación", description: "Usa la barra inferior para comparar productos." });
                     }}
                     className={cn(
-                      "flex flex-col items-center justify-center gap-1 px-1 py-1.5 text-center leading-tight transition-colors",
+                      "flex flex-col items-center justify-center gap-1 px-1 py-1.5 text-center leading-tight transition-colors cursor-pointer",
                       inCompare ? "text-[#0056D2] font-bold" : "hover:text-[#0056D2]"
                     )}
                   >
@@ -998,8 +1045,8 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                   </h3>
                   <div className="divide-y divide-border border border-border dark:border-[#262626] rounded-xl overflow-hidden">
                     <div className="flex justify-between py-3 px-4 bg-surface/50 dark:bg-[#181818]/50">
-                      <span className="text-sm font-semibold text-muted-foreground">SKU / Código</span>
-                      <span className="text-sm font-bold text-foreground font-mono">{product.sku}</span>
+                      <span className="text-sm font-semibold text-muted-foreground uppercase">SKU / Código</span>
+                      <span className="text-sm font-bold text-foreground font-mono uppercase">{product.sku}</span>
                     </div>
                     {product.brand && (
                       <div className="flex justify-between py-3 px-4">

@@ -174,18 +174,16 @@ export function PanoramicBannerSlider({
     }
   };
 
-  const heightClasses = mobImgUrl
-    ? `${mobileAspectClass} sm:aspect-auto ${desktopHeightClass}`
-    : `${mobileFixedHeightClass} ${desktopHeightClass}`;
+  const heightClasses = `h-auto ${desktopHeightClass}`;
 
   const mediaContent = (
-    <picture className="w-full h-full block pointer-events-none select-none">
-      {mobImgUrl && <source media="(max-width: 640px)" srcSet={mobImgUrl} />}
+    <picture className="w-full sm:h-full block pointer-events-none select-none">
+      {mobImgUrl && <source media="(max-width: 639px)" srcSet={mobImgUrl} />}
       <img
         src={imgUrl}
         alt={activeSlide?.title || defaultAlt}
         draggable={false}
-        className="w-full h-full object-cover object-center"
+        className="w-full h-auto sm:h-full object-cover object-center block"
       />
     </picture>
   );
@@ -248,17 +246,17 @@ export function PanoramicBannerSlider({
             type="button"
             onClick={goPrev}
             aria-label="Banner anterior"
-            className="touch-manipulation absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
+            className="touch-manipulation absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-10 w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-black/40 sm:bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
           >
-            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
+            <ChevronLeft className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
           </button>
           <button
             type="button"
             onClick={goNext}
             aria-label="Siguiente banner"
-            className="touch-manipulation absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
+            className="touch-manipulation absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-10 w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-black/40 sm:bg-black/55 hover:bg-[#E60000] text-white flex items-center justify-center shadow-md opacity-85 hover:opacity-100 transition-all cursor-pointer"
           >
-            <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
+            <ChevronRight className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
           </button>
 
           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-black/45 px-2.5 py-1 rounded-full backdrop-blur-sm">
