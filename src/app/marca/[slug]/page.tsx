@@ -8,7 +8,8 @@ import { PUBLIC_SITE_URL } from "@/lib/whatsapp-product";
 
 const SITE_URL = PUBLIC_SITE_URL;
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateStaticParams() {
   const sanityBrands = await fetchAllBrandSlugs();

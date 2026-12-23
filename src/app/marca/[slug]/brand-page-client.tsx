@@ -12,7 +12,10 @@ import { useCartStore } from "@/stores/cart-store";
 import type { Product, Brand } from "@/types";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { normalizeHexColor } from "@/lib/constants/brands";
+import { getSanityAttr } from "@/lib/sanity/visual-attributes";
 import { BrandHeroSlider, type BrandPromoCardData } from "@/components/brand/BrandHeroSlider";
+import { BrandImageSlider, type BrandImageSlide } from "@/components/brand/BrandImageSlider";
 
 interface BrandTheme {
   color: string;
@@ -217,8 +220,27 @@ const defaultBrandCategories = [
   { name: "EPI y seguridad", count: "4.0K", icon: "shield" },
 ];
 
-function BrandCategoryIcon({ type, color }: { type: string; color: string }) {
-  const cls = "h-4 w-4";
+interface SidebarCategoryItem {
+  _key?: string;
+  name: string;
+  count?: string;
+  filterKeyword?: string;
+  iconType?: string;
+  icon?: string;
+  iconUrl?: string;
+}
+
+function BrandCategoryIcon({ type, iconUrl, alt }: { type?: string; iconUrl?: string; alt?: string }) {
+  if (iconUrl) {
+    return (
+      <img
+        src={iconUrl}
+        alt={alt || ""}
+        className="h-4 w-4 object-contain shrink-0"
+      />
+    );
+  }
+  const cls = "h-4 w-4 shrink-0";
   switch (type) {
     case "drill":
       return (
@@ -296,34 +318,48 @@ function getBrandPromoImages(slug: string, products: Product[]) {
   };
 }
 
-/* ── Clean Full-Width Brand Header Banner (Image 2 Specification) ── */
+/* ── Top Full-Width Brand Header Banner Slider (Puro Slider de Imágenes) ── */
 function BrandHeaderBanner({
   brand,
   brandColor,
   textColor,
+  topSliders,
 }: {
   brand: Brand;
   brandColor: string;
   textColor: string;
+  topSliders?: BrandImageSlide[];
 }) {
   const slug = brand.slug.toLowerCase();
   const isYellowBrand = ["dewalt", "kamasa", "wagner", "stanley", "klein-tools"].includes(slug);
   const isDark = !isYellowBrand && (textColor === "#FFF" || textColor === "#00A651");
-
   const customWhiteLogos: Record<string, string> = {
     milwaukee: "/brands/milwaukee-white-transparent.svg",
   };
-
   const defaultSvg = customWhiteLogos[slug] || `/brands/transparent/${slug}.svg`;
+  const sanityAttr = getSanityAttr((brand as any)._id || slug, "brandShowcaseItem", "topHeaderSliders");
+
+  if (topSliders && topSliders.length > 0) {
+    return (
+      <BrandImageSlider
+        slides={topSliders}
+        defaultLink={`/marca/${brand.slug}`}
+        defaultAlt={brand.name}
+        ariaLabel={`Slider cabecera ${brand.name}`}
+        containerClassName="h-auto sm:h-[180px] md:h-[220px] lg:h-[250px]"
+        imgClassName="w-full h-auto sm:h-full object-cover object-center block"
+        sanityAttr={sanityAttr}
+      />
+    );
+  }
 
   return (
     <div
-      className="relative w-full rounded-2xl overflow-hidden shadow-lg flex items-center justify-center py-10 sm:py-14 md:py-20 px-4 sm:px-6 mb-4 transition-all"
+      {...sanityAttr}
+      className="relative w-full rounded-2xl overflow-hidden shadow-lg flex items-center justify-center py-10 sm:py-14 md:py-20 px-4 sm:px-6 transition-all"
       style={{ backgroundColor: brandColor }}
     >
-      {/* Subtle top/bottom sheen */}
       <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/15 pointer-events-none" />
-
       <div className="relative z-10 flex items-center justify-center w-full max-w-[700px]">
         <img
           src={defaultSvg}
@@ -356,126 +392,103 @@ function BrandHeaderBanner({
   );
 }
 
-/* ── Wide Promo Banner Component (Image 2 Specification) ── */
+/* ── Bottom Wide Promo Banner Slider (Solo Imágenes — Sin Texto Superpuesto) ── */
 function BrandWidePromoBanner({
   brand,
   brandColor,
   textColor,
   hasPromoBanner,
+  wideSliders,
 }: {
   brand: Brand;
   brandColor: string;
   textColor: string;
   hasPromoBanner: boolean;
+  wideSliders?: BrandImageSlide[];
 }) {
   const isYellowBrand = ["dewalt", "kamasa", "wagner", "stanley", "klein-tools"].includes(brand.slug.toLowerCase());
   const isDark = !isYellowBrand && (textColor === "#FFF" || textColor === "#00A651");
   const bannerPath = `/banners/brands/${brand.slug}.webp`;
-
   const buttonBg = isDark ? "#FFFFFF" : "#1A1A1A";
   const buttonTextColor = isDark ? (brandColor === "#1A1A1A" ? "#FFD700" : brandColor) : "#FFD700";
+  const sanityAttr = getSanityAttr((brand as any)._id || brand.slug, "brandShowcaseItem", "wideBottomSliders");
+
+  if (wideSliders && wideSliders.length > 0) {
+    return (
+      <BrandImageSlider
+        slides={wideSliders}
+        defaultLink={`/marca/${brand.slug}`}
+        defaultAlt={`Ofertas ${brand.name}`}
+        ariaLabel={`Slider panorámico ${brand.name}`}
+        containerClassName="h-auto sm:h-[200px] md:h-[245px] lg:h-[280px]"
+        imgClassName="w-full h-auto sm:h-full object-cover object-center block"
+        sanityAttr={sanityAttr}
+      />
+    );
+  }
+
+  if (hasPromoBanner) {
+    return (
+      <BrandImageSlider
+        slides={[
+          {
+            title: `Ofertas ${brand.name}`,
+            link: `/marca/${brand.slug}`,
+            imageUrl: bannerPath,
+          },
+        ]}
+        defaultLink={`/marca/${brand.slug}`}
+        defaultAlt={`Ofertas ${brand.name}`}
+        ariaLabel={`Banner panorámico ${brand.name}`}
+        containerClassName="h-auto sm:h-[200px] md:h-[245px] lg:h-[280px]"
+        imgClassName="w-full h-auto sm:h-full object-cover object-center block"
+        sanityAttr={sanityAttr}
+      />
+    );
+  }
 
   return (
-    <div className="relative w-full rounded-2xl overflow-hidden shadow-2xl border border-white/10 group">
-      {hasPromoBanner ? (
-        <div className="relative w-full min-h-[160px] sm:min-h-[200px] md:min-h-[250px] lg:min-h-[280px]">
-          {/* Panoramic image */}
-          <img
-            src={bannerPath}
-            alt={`Ofertas ${brand.name}`}
-            className="w-full h-full object-cover object-center absolute inset-0"
-          />
-
-          {/* Left gradient overlay to ensure text contrast */}
-          <div
-            className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 sm:via-transparent to-transparent pointer-events-none"
-          />
-
-          {/* Overlay text on left */}
-          <div className="relative z-10 p-5 sm:p-7 md:p-10 max-w-md lg:max-w-lg flex flex-col justify-center h-full min-h-[160px] sm:min-h-[200px] md:min-h-[250px] lg:min-h-[280px]">
-            <div className="inline-flex items-center gap-2 mb-2">
-              <span
-                className="text-[10px] sm:text-xs font-black px-2.5 py-1 rounded bg-white text-black tracking-widest uppercase shadow-sm"
-              >
-                OFERTA ESPECIAL
-              </span>
-            </div>
-
-            <h3
-              className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black uppercase text-white tracking-tight leading-none mb-2 drop-shadow-md"
-            >
-              MÁS {brand.name.toUpperCase()}, MÁS AHORROS
-            </h3>
-
-            <p className="text-xs sm:text-sm text-white/90 mb-4 line-clamp-2 drop-shadow">
-              Ofertas exclusivas en herramientas {brand.name}. Envío a todo Perú.
-            </p>
-
-            <div>
-              <Link
-                href={`/marca/${brand.slug}`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-wide transition-all hover:scale-105 shadow-lg active:scale-95"
-                style={{
-                  backgroundColor: buttonBg,
-                  color: buttonTextColor,
-                }}
-              >
-                COMPRAR AHORA
-                <CircleArrowRight className="h-4 w-4" style={{ color: buttonTextColor }} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* Fallback branded wide banner for brands without custom banner image */
-        <div
-          className="relative w-full py-10 px-6 sm:px-10 flex flex-col md:flex-row items-center justify-between overflow-hidden"
-          style={{ backgroundColor: brandColor }}
+    <div
+      {...sanityAttr}
+      className="relative w-full rounded-2xl overflow-hidden shadow-2xl border border-white/10 py-10 px-6 sm:px-10 flex flex-col md:flex-row items-center justify-between"
+      style={{ backgroundColor: brandColor }}
+    >
+      <div
+        className="absolute inset-0 opacity-[0.07] pointer-events-none"
+        style={{
+          backgroundImage: `repeating-linear-gradient(135deg, transparent, transparent 20px, ${textColor} 20px, ${textColor} 21px)`,
+        }}
+      />
+      <div className="relative z-10 max-w-xl space-y-2 text-center md:text-left">
+        <span
+          className="inline-block text-[10px] sm:text-xs font-black px-2.5 py-1 rounded-full uppercase tracking-wider mb-1"
+          style={{
+            backgroundColor: isDark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.15)",
+            color: textColor,
+          }}
         >
-          {/* Subtle diagonal background stripes */}
-          <div
-            className="absolute inset-0 opacity-[0.07] pointer-events-none"
-            style={{
-              backgroundImage: `repeating-linear-gradient(135deg, transparent, transparent 20px, ${textColor} 20px, ${textColor} 21px)`,
-            }}
-          />
-
-          <div className="relative z-10 max-w-xl space-y-2 text-center md:text-left">
-            <span
-              className="inline-block text-[10px] sm:text-xs font-black px-2.5 py-1 rounded-full uppercase tracking-wider mb-1"
-              style={{
-                backgroundColor: isDark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.15)",
-                color: textColor,
-              }}
-            >
-              HERRAMIENTAS PROFESIONALES
-            </span>
-            <h3
-              className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight leading-none"
-              style={{ color: textColor }}
-            >
-              MÁS {brand.name.toUpperCase()}, MÁS AHORROS
-            </h3>
-            <p className="text-xs sm:text-sm opacity-90" style={{ color: textColor }}>
-              Encuentra el catálogo completo con garantía oficial y entrega rápida en Lima y provincias.
-            </p>
-          </div>
-
-          <div className="relative z-10 mt-6 md:mt-0 flex flex-col sm:flex-row items-center gap-3">
-            <Link
-              href={`/marca/${brand.slug}`}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-black uppercase tracking-wider transition-all hover:scale-105 shadow-lg active:scale-95"
-              style={{
-                backgroundColor: buttonBg,
-                color: buttonTextColor,
-              }}
-            >
-              COMPRAR AHORA
-              <CircleArrowRight className="h-4 w-4" style={{ color: buttonTextColor }} />
-            </Link>
-          </div>
-        </div>
-      )}
+          HERRAMIENTAS PROFESIONALES
+        </span>
+        <h3
+          className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight leading-none"
+          style={{ color: textColor }}
+        >
+          MÁS {brand.name.toUpperCase()}, MÁS AHORROS
+        </h3>
+        <p className="text-xs sm:text-sm opacity-90" style={{ color: textColor }}>
+          Encuentra el catálogo completo con garantía oficial y entrega rápida en Lima y provincias.
+        </p>
+      </div>
+      <div className="relative z-10 mt-6 md:mt-0">
+        <Link
+          href={`/marca/${brand.slug}`}
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-black uppercase tracking-wider transition-all hover:scale-105 shadow-lg active:scale-95"
+          style={{ backgroundColor: buttonBg, color: buttonTextColor }}
+        >
+          COMPRAR AHORA
+          <CircleArrowRight className="h-4 w-4" style={{ color: buttonTextColor }} />
+        </Link>
+      </div>
     </div>
   );
 }
@@ -493,9 +506,15 @@ export function BrandPageClient({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const openQuickView = useQuickViewStore((s) => s.openQuickView);
   const addItem = useCartStore((s) => s.addItem);
-  const cats = brandCategories[brand.slug.toLowerCase()] || defaultBrandCategories;
-  const brandColor = theme.color;
-  const secondColor = theme.secondColor;
+
+  const brandExt = brand as unknown as Record<string, any>;
+  const sanityCats = Array.isArray(brandExt.sidebarCategories) && brandExt.sidebarCategories.length > 0
+    ? (brandExt.sidebarCategories as SidebarCategoryItem[])
+    : null;
+  const cats: SidebarCategoryItem[] = sanityCats || (brandCategories[brand.slug.toLowerCase()] || defaultBrandCategories);
+
+  const brandColor = normalizeHexColor(brandExt.bgColor) || theme.color;
+  const secondColor = normalizeHexColor(brandExt.secondaryBgColor) || theme.secondColor;
   const textCol = theme.textColor;
   const isYellowBrand = ["dewalt", "kamasa", "wagner", "stanley", "klein-tools"].includes(brand.slug.toLowerCase());
   const isDark = !isYellowBrand && (textCol === "#FFF" || textCol === "#00A651");
@@ -504,6 +523,61 @@ export function BrandPageClient({
   const safeProducts = Array.isArray(products) ? products : [];
   const promoImgs = getBrandPromoImages(brand.slug.toLowerCase(), safeProducts);
   const hasPromoBanner = ["bosch", "dewalt", "dong-cheng", "kaili", "makita", "milwaukee"].includes(brand.slug.toLowerCase());
+
+  const leftSidebarTitle: string = brandExt.sidebarTitle || `${brand.name} Tools`;
+  const rightSidebarTitle: string = brandExt.rightSidebarTitle || "PIPELINE";
+  const rightSidebarLinkText: string = brandExt.rightSidebarLinkText || "Ver más";
+  const rightSidebarLink: string = brandExt.rightSidebarLink || `/marca/${brand.slug}`;
+
+  const toSlides = (arr?: any[]): BrandImageSlide[] =>
+    (arr || [])
+      .filter((s) => Boolean(s?.image?.asset?.url || s?.imageMobile?.asset?.url))
+      .map((s) => ({
+        _key: s._key,
+        title: s.title || s.headline || brand.name,
+        link: s.link || `/marca/${brand.slug}`,
+        imageUrl: s.image?.asset?.url || s.imageMobile?.asset?.url || "",
+        mobileImageUrl: s.imageMobile?.asset?.url,
+      }));
+
+  const topHeaderSlides = toSlides(brandExt.topHeaderSliders);
+  const wideBottomSlides = toSlides(brandExt.wideBottomSliders);
+
+  const card1Slides: BrandImageSlide[] = (() => {
+    const arr = toSlides(brandExt.promoCard1Slides);
+    if (arr.length > 0) return arr;
+    const c1 = brandExt.promoCard1 as BrandPromoCardData | undefined;
+    if (c1?.image?.asset?.url || c1?.imageMobile?.asset?.url) {
+      return [{
+        title: c1.title || brand.name,
+        link: c1.link || `/marca/${brand.slug}`,
+        imageUrl: c1.image?.asset?.url || c1.imageMobile?.asset?.url || promoImgs.card1,
+        mobileImageUrl: c1.imageMobile?.asset?.url,
+      }];
+    }
+    if (promoImgs.card1 && promoImgs.card1 !== "/logo.png") {
+      return [{ title: brand.name, link: `/marca/${brand.slug}`, imageUrl: promoImgs.card1 }];
+    }
+    return [];
+  })();
+
+  const card2Slides: BrandImageSlide[] = (() => {
+    const arr = toSlides(brandExt.promoCard2Slides);
+    if (arr.length > 0) return arr;
+    const c2 = brandExt.promoCard2 as BrandPromoCardData | undefined;
+    if (c2?.image?.asset?.url || c2?.imageMobile?.asset?.url) {
+      return [{
+        title: c2.title || brand.name,
+        link: c2.link || `/marca/${brand.slug}`,
+        imageUrl: c2.image?.asset?.url || c2.imageMobile?.asset?.url || promoImgs.card2,
+        mobileImageUrl: c2.imageMobile?.asset?.url,
+      }];
+    }
+    if (promoImgs.card2 && promoImgs.card2 !== "/logo.png") {
+      return [{ title: brand.name, link: `/marca/${brand.slug}`, imageUrl: promoImgs.card2 }];
+    }
+    return [];
+  })();
 
   const fallbackPipelineProducts: Product[] = [
     {
@@ -556,7 +630,12 @@ export function BrandPageClient({
     } as any,
   ];
 
-  const pipelineProducts = safeProducts.length >= 4 ? safeProducts.slice(0, 4) : fallbackPipelineProducts;
+  const sanityRightProducts = Array.isArray(brandExt.rightSidebarProducts)
+    ? (brandExt.rightSidebarProducts as Product[]).filter(Boolean)
+    : [];
+  const pipelineProducts = sanityRightProducts.length > 0
+    ? sanityRightProducts.slice(0, 4)
+    : (safeProducts.length >= 4 ? safeProducts.slice(0, 4) : fallbackPipelineProducts);
 
   // ── Bsale-style Filtering & Sorting (CAMBIOS M.pdf Item 3) ──
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -572,19 +651,20 @@ export function BrandPageClient({
   );
   const availableCategories = Array.from(
     new Set([
-      ...rawProductCategories,
       ...cats.map((c) => c.name),
+      ...rawProductCategories,
     ])
   );
 
-  // Filter products by selected category
+  // Filter products by selected category (uses filterKeyword if set in Sanity)
   const filteredProducts = safeProducts.filter((product) => {
     if (selectedCategory === "all") return true;
-    const target = selectedCategory.toLowerCase().trim();
+    const matchedCat = cats.find((c) => c.name === selectedCategory);
+    const target = (matchedCat?.filterKeyword || selectedCategory).toLowerCase().trim();
     const pCat = (product.category?.name || (product as any).categoryName || "").toLowerCase().trim();
     if (pCat && (pCat.includes(target) || target.includes(pCat))) return true;
     const pName = (product.name || "").toLowerCase();
-    const keywords = target.split(" ").filter((w) => w.length > 3);
+    const keywords = target.split(/\s+/).filter((w) => w.length > 3);
     if (keywords.length > 0 && keywords.some((kw) => pName.includes(kw))) return true;
     return false;
   });
@@ -602,42 +682,23 @@ export function BrandPageClient({
     return 0; // relevance / default
   });
 
-  // Thematic gradient: brand color → dark → brand color → dark, direct transitions
-  const pageBgStyle = {
-    background: `
-      linear-gradient(
-        180deg,
-        ${brandColor} 0%,
-        ${brandColor} 12%,
-        ${secondColor} 12%,
-        ${secondColor} 68%,
-        ${brandColor} 68%,
-        ${brandColor} 88%,
-        ${secondColor} 88%,
-        ${secondColor} 100%
-      )
-    `,
-    minHeight: "100vh",
-  };
-
   return (
-    <main style={pageBgStyle} className="relative">
-      {/* Top ambient glow line */}
-      <div
-        className="absolute top-0 left-0 right-0 h-1 pointer-events-none"
-        style={{
-          background: `linear-gradient(90deg, transparent, ${brandColor}, transparent)`,
-          opacity: 0.6,
-        }}
-      />
+    <main className="relative min-h-screen" style={{ backgroundColor: secondColor }}>
+      {/* Band 1 (Fixed): Top Brand Color Band + Header Slider */}
+      <div style={{ backgroundColor: brandColor }} className="w-full py-4 sm:py-5">
+        <div className="mx-auto max-w-[1440px] px-2.5 lg:px-4">
+          <BrandHeaderBanner
+            brand={brand}
+            brandColor={brandColor}
+            textColor={textCol}
+            topSliders={topHeaderSlides}
+          />
+        </div>
+      </div>
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-2.5 lg:px-4 py-4 pb-28">
-        {/* ── Brand Header Banner (Clean, Full-Width with Official Brand Logo — Image 2) ── */}
-        <BrandHeaderBanner
-          brand={brand}
-          brandColor={brandColor}
-          textColor={textCol}
-        />
+      {/* Band 2 (Fixed): Dark Showcase Band (Breadcrumb + Sidebar + Sliders + Pipeline) */}
+      <div style={{ backgroundColor: secondColor }} className="w-full py-4">
+        <div className="mx-auto max-w-[1440px] px-2.5 lg:px-4">
 
         {/* Breadcrumb */}
         <nav className="flex items-center gap-1.5 text-xs sm:text-sm text-[#999] mb-4 flex-wrap">
@@ -690,7 +751,7 @@ export function BrandPageClient({
                     className="text-sm font-bold uppercase tracking-wider"
                     style={{ color: textCol }}
                   >
-                    {brand.name} Categorías
+                    {leftSidebarTitle}
                   </h2>
                 </div>
                 <button
@@ -756,8 +817,9 @@ export function BrandPageClient({
                           <div className="flex items-center gap-3 min-w-0 pr-2">
                             <span style={{ color: brandColor }} className="shrink-0">
                               <BrandCategoryIcon
-                                type={cat.icon}
-                                color={brandColor}
+                                type={cat.iconType || cat.icon}
+                                iconUrl={cat.iconUrl}
+                                alt={cat.name}
                               />
                             </span>
                             <span className="text-xs sm:text-sm truncate">
@@ -765,9 +827,11 @@ export function BrandPageClient({
                             </span>
                           </div>
                           <div className="flex items-center gap-2 shrink-0 ml-1">
-                            <span className="text-[10px] text-[#777] bg-[#222] px-2 py-0.5 rounded-full font-mono">
-                              {cat.count}
-                            </span>
+                            {cat.count && (
+                              <span className="text-[10px] text-[#777] bg-[#222] px-2 py-0.5 rounded-full font-mono">
+                                {cat.count}
+                              </span>
+                            )}
                             <ChevronRight className="h-3.5 w-3.5 text-[#555]" />
                           </div>
                         </button>
@@ -787,18 +851,22 @@ export function BrandPageClient({
             <div className="h-full bg-[#0A0A0A]/95 backdrop-blur-sm rounded-2xl overflow-hidden border border-[#1A1A1A] flex flex-col justify-between shadow-xl">
               {/* Header with brand color */}
               <div
+                {...getSanityAttr(brandExt._id || brand.slug, "brandShowcaseItem", "sidebarTitle")}
                 className="px-4 py-3 flex items-center gap-2 shrink-0"
                 style={{ backgroundColor: brandColor, color: textCol }}
               >
                 <Wrench className="h-4 w-4" />
                 <h2 className="text-sm font-bold uppercase tracking-wide">
-                  {brand.name} Tools
+                  {leftSidebarTitle}
                 </h2>
               </div>
-              {/* Category list — exactly 10 items aligned symmetrically */}
-              <ul className="flex-1 flex flex-col justify-between divide-y divide-[#1A1A1A] py-1">
-                {cats.slice(0, 10).map((cat, i) => (
-                  <li key={i} className="flex-1 flex items-center">
+              {/* Category list */}
+              <ul
+                {...getSanityAttr(brandExt._id || brand.slug, "brandShowcaseItem", "sidebarCategories")}
+                className="flex-1 flex flex-col justify-between divide-y divide-[#1A1A1A] py-1"
+              >
+                {cats.slice(0, 12).map((cat, i) => (
+                  <li key={cat._key || i} className="flex-1 flex items-center">
                     <button
                       type="button"
                       onClick={() => setSelectedCategory(selectedCategory === cat.name ? "all" : cat.name)}
@@ -807,8 +875,9 @@ export function BrandPageClient({
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span style={{ color: brandColor }} className="shrink-0">
                           <BrandCategoryIcon
-                            type={cat.icon}
-                            color={brandColor}
+                            type={cat.iconType || cat.icon}
+                            iconUrl={cat.iconUrl}
+                            alt={cat.name}
                           />
                         </span>
                         <span className={`text-xs xl:text-sm transition-colors truncate ${selectedCategory === cat.name ? "text-white font-bold" : "text-[#BBB] group-hover:text-white"}`}>
@@ -816,9 +885,11 @@ export function BrandPageClient({
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 ml-1">
-                        <span className="text-[10px] xl:text-xs text-[#666] bg-[#181818] px-1.5 py-0.5 rounded-full">
-                          {cat.count}
-                        </span>
+                        {cat.count && (
+                          <span className="text-[10px] xl:text-xs text-[#666] bg-[#181818] px-1.5 py-0.5 rounded-full">
+                            {cat.count}
+                          </span>
+                        )}
                         <ChevronRight className="h-3 w-3 text-[#444] group-hover:text-white transition-colors" />
                       </div>
                     </button>
@@ -847,9 +918,9 @@ export function BrandPageClient({
                 >
                   Todos
                 </button>
-                {cats.slice(0, 10).map((cat, i) => (
+                {cats.slice(0, 12).map((cat, i) => (
                   <button
-                    key={i}
+                    key={cat._key || i}
                     onClick={() => setSelectedCategory(selectedCategory === cat.name ? "all" : cat.name)}
                     className="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[10px] font-semibold uppercase tracking-wider border transition-all cursor-pointer"
                     style={{
@@ -860,12 +931,13 @@ export function BrandPageClient({
                   >
                     <span style={{ color: selectedCategory === cat.name ? textCol : brandColor }}>
                       <BrandCategoryIcon
-                        type={cat.icon}
-                        color={selectedCategory === cat.name ? textCol : brandColor}
+                        type={cat.iconType || cat.icon}
+                        iconUrl={cat.iconUrl}
+                        alt={cat.name}
                       />
                     </span>
                     <span>{cat.name}</span>
-                    <span className="opacity-70 ml-0.5">{cat.count}</span>
+                    {cat.count && <span className="opacity-70 ml-0.5">{cat.count}</span>}
                   </button>
                 ))}
               </nav>
@@ -884,207 +956,94 @@ export function BrandPageClient({
               sliders={(brand as any).brandSliders}
             />
 
-            {/* ── Two Promo Cards (50% / 50% - Editables desde Sanity Marcas) ── */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 h-[190px] sm:h-[200px] shrink-0">
-              {(() => {
-                const c1: BrandPromoCardData | undefined = (brand as any).promoCard1;
-                const c1Img = c1?.image?.asset?.url || promoImgs.card1;
-                const c1Mobile = c1?.imageMobile?.asset?.url;
-                const c1Title = c1?.title || "PRODUCTO GRATUITO A ELECCIÓN";
-                const c1Sub = c1?.subtitle || "Con un paquete de 2 baterías seleccionado.";
-                const c1Eyebrow = c1?.eyebrow || brand.name.toUpperCase();
-                const c1Link = c1?.link || `/marca/${brand.slug}`;
-                const c1FullBanner = Boolean(c1?.image?.asset?.url && !c1?.title);
-
-                if (c1FullBanner) {
-                  return (
-                    <Link
-                      href={c1Link}
-                      className="relative rounded-2xl overflow-hidden shadow-md border border-white/10 block h-full"
-                    >
-                      <picture className="w-full h-full block">
-                        {c1Mobile && <source media="(max-width: 640px)" srcSet={c1Mobile} />}
-                        <img src={c1Img} alt={`Oferta ${brand.name}`} className="w-full h-full object-cover" />
-                      </picture>
-                    </Link>
-                  );
-                }
-
-                return (
-                  <div
-                    className="relative rounded-2xl overflow-hidden shadow-md border border-white/10 flex flex-col justify-between h-full p-4 xl:p-5 group"
-                    style={{ backgroundColor: brandColor }}
+            {/* ── Two Promo Cards Sliders (50% / 50% — Puros Sliders de Imágenes) ── */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:h-[200px] shrink-0">
+              {card1Slides.length > 0 ? (
+                <BrandImageSlider
+                  slides={card1Slides}
+                  defaultLink={`/marca/${brand.slug}`}
+                  defaultAlt={`Promoción 1 ${brand.name}`}
+                  ariaLabel={`Promoción 1 ${brand.name}`}
+                  containerClassName="h-auto sm:h-full"
+                  imgClassName="w-full h-auto sm:h-full object-cover object-center block"
+                  sanityAttr={getSanityAttr((brand as any)._id || brand.slug, "brandShowcaseItem", "promoCard1Slides")}
+                />
+              ) : (
+                <div
+                  className="relative rounded-2xl overflow-hidden shadow-md border border-white/10 flex flex-col justify-between h-full min-h-[160px] p-4 xl:p-5"
+                  style={{ backgroundColor: brandColor }}
+                >
+                  <span className="text-[10px] font-black tracking-widest uppercase block" style={{ color: textCol, opacity: 0.85 }}>
+                    {brand.name.toUpperCase()}
+                  </span>
+                  <h3 className="text-xs sm:text-sm font-black uppercase leading-tight" style={{ color: textCol }}>
+                    OFERTAS {brand.name.toUpperCase()}
+                  </h3>
+                  <Link
+                    href={`/marca/${brand.slug}`}
+                    className="inline-flex items-center gap-1.5 w-fit px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm"
+                    style={{ backgroundColor: buttonBg, color: buttonTextColor }}
                   >
-                    <div className="absolute right-0 top-0 bottom-0 w-[55%] pointer-events-none overflow-hidden">
-                      <picture className="w-full h-full block">
-                        {c1Mobile && <source media="(max-width: 640px)" srcSet={c1Mobile} />}
-                        <img
-                          src={c1Img}
-                          alt={`Oferta ${brand.name}`}
-                          className="w-full h-full object-contain object-right"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = "none";
-                          }}
-                        />
-                      </picture>
-                      <div
-                        className="absolute inset-y-0 left-0 w-16 pointer-events-none"
-                        style={{
-                          background: `linear-gradient(to right, ${brandColor}, transparent)`,
-                        }}
-                      />
-                    </div>
+                    COMPRAR AHORA
+                    <CircleArrowRight className="h-3 w-3" style={{ color: buttonTextColor }} />
+                  </Link>
+                </div>
+              )}
 
-                    <div className="relative z-10">
-                      <span
-                        className="text-[10px] font-black tracking-widest uppercase block mb-0.5"
-                        style={{ color: textCol, opacity: 0.85 }}
-                      >
-                        {c1Eyebrow}
-                      </span>
-                    </div>
-
-                    <div className="relative z-10 max-w-[65%] space-y-1">
-                      <h3
-                        className="text-xs sm:text-sm font-black uppercase leading-tight"
-                        style={{ color: textCol }}
-                      >
-                        {c1Title}
-                      </h3>
-                      <p
-                        className="text-[10px] sm:text-[11px] leading-tight"
-                        style={{ color: textCol, opacity: 0.85 }}
-                      >
-                        {c1Sub}
-                      </p>
-                      <div className="pt-1.5">
-                        <Link
-                          href={c1Link}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all hover:scale-105 shadow-sm active:scale-95"
-                          style={{
-                            backgroundColor: buttonBg,
-                            color: buttonTextColor,
-                          }}
-                        >
-                          COMPRAR AHORA
-                          <CircleArrowRight className="h-3 w-3" style={{ color: buttonTextColor }} />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {(() => {
-                const c2: BrandPromoCardData | undefined = (brand as any).promoCard2;
-                const c2Img = c2?.image?.asset?.url || promoImgs.card2;
-                const c2Mobile = c2?.imageMobile?.asset?.url;
-                const c2Title = c2?.title || "OFERTA DE BONIFICACIÓN POR BATERÍA";
-                const c2Sub = c2?.subtitle || "Elige un artículo GRATIS con tu compra.";
-                const c2Eyebrow = c2?.eyebrow || brand.name.toUpperCase();
-                const c2Link = c2?.link || `/marca/${brand.slug}`;
-                const c2FullBanner = Boolean(c2?.image?.asset?.url && !c2?.title);
-
-                if (c2FullBanner) {
-                  return (
-                    <Link
-                      href={c2Link}
-                      className="relative rounded-2xl overflow-hidden shadow-md border border-white/10 block h-full"
-                    >
-                      <picture className="w-full h-full block">
-                        {c2Mobile && <source media="(max-width: 640px)" srcSet={c2Mobile} />}
-                        <img src={c2Img} alt={`Oferta ${brand.name}`} className="w-full h-full object-cover" />
-                      </picture>
-                    </Link>
-                  );
-                }
-
-                return (
-                  <div
-                    className="relative rounded-2xl overflow-hidden shadow-md border border-white/10 flex flex-col justify-between h-full p-4 xl:p-5 group"
-                    style={{ backgroundColor: brandColor }}
+              {card2Slides.length > 0 ? (
+                <BrandImageSlider
+                  slides={card2Slides}
+                  defaultLink={`/marca/${brand.slug}`}
+                  defaultAlt={`Promoción 2 ${brand.name}`}
+                  ariaLabel={`Promoción 2 ${brand.name}`}
+                  containerClassName="h-auto sm:h-full"
+                  imgClassName="w-full h-auto sm:h-full object-cover object-center block"
+                  sanityAttr={getSanityAttr((brand as any)._id || brand.slug, "brandShowcaseItem", "promoCard2Slides")}
+                />
+              ) : (
+                <div
+                  className="relative rounded-2xl overflow-hidden shadow-md border border-white/10 flex flex-col justify-between h-full min-h-[160px] p-4 xl:p-5"
+                  style={{ backgroundColor: brandColor }}
+                >
+                  <span className="text-[10px] font-black tracking-widest uppercase block" style={{ color: textCol, opacity: 0.85 }}>
+                    {brand.name.toUpperCase()}
+                  </span>
+                  <h3 className="text-xs sm:text-sm font-black uppercase leading-tight" style={{ color: textCol }}>
+                    CATÁLOGO PROFESIONAL
+                  </h3>
+                  <Link
+                    href={`/marca/${brand.slug}`}
+                    className="inline-flex items-center gap-1.5 w-fit px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm"
+                    style={{ backgroundColor: buttonBg, color: buttonTextColor }}
                   >
-                    <div className="absolute right-0 top-0 bottom-0 w-[55%] pointer-events-none overflow-hidden">
-                      <picture className="w-full h-full block">
-                        {c2Mobile && <source media="(max-width: 640px)" srcSet={c2Mobile} />}
-                        <img
-                          src={c2Img}
-                          alt={`Oferta ${brand.name}`}
-                          className="w-full h-full object-contain object-right"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = "none";
-                          }}
-                        />
-                      </picture>
-                      <div
-                        className="absolute inset-y-0 left-0 w-16 pointer-events-none"
-                        style={{
-                          background: `linear-gradient(to right, ${brandColor}, transparent)`,
-                        }}
-                      />
-                    </div>
-
-                    <div className="relative z-10">
-                      <span
-                        className="text-[10px] font-black tracking-widest uppercase block mb-0.5"
-                        style={{ color: textCol, opacity: 0.85 }}
-                      >
-                        {c2Eyebrow}
-                      </span>
-                    </div>
-
-                    <div className="relative z-10 max-w-[65%] space-y-1">
-                      <h3
-                        className="text-xs sm:text-sm font-black uppercase leading-tight"
-                        style={{ color: textCol }}
-                      >
-                        {c2Title}
-                      </h3>
-                      <p
-                        className="text-[10px] sm:text-[11px] leading-tight"
-                        style={{ color: textCol, opacity: 0.85 }}
-                      >
-                        {c2Sub}
-                      </p>
-                      <div className="pt-1.5">
-                        <Link
-                          href={c2Link}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all hover:scale-105 shadow-sm active:scale-95"
-                          style={{
-                            backgroundColor: buttonBg,
-                            color: buttonTextColor,
-                          }}
-                        >
-                          COMPRAR AHORA
-                          <CircleArrowRight className="h-3 w-3" style={{ color: buttonTextColor }} />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
+                    COMPRAR AHORA
+                    <CircleArrowRight className="h-3 w-3" style={{ color: buttonTextColor }} />
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* RIGHT SIDEBAR — PIPELINE (Symmetrical Height) */}
+          {/* RIGHT SIDEBAR — Editable Title, Link & Products */}
           <aside className="hidden lg:flex flex-col w-[280px] xl:w-[320px] shrink-0">
             <div className="h-full bg-[#0A0A0A]/95 backdrop-blur-sm rounded-2xl overflow-hidden border border-[#1A1A1A] flex flex-col justify-between shadow-xl">
               {/* Header */}
               <div
+                {...getSanityAttr(brandExt._id || brand.slug, "brandShowcaseItem", "rightSidebarTitle")}
                 className="px-4 py-3 flex items-center justify-between shrink-0"
                 style={{ backgroundColor: brandColor, color: textCol }}
               >
-                <div className="flex items-center gap-2">
-                  <Plus className="h-4 w-4" />
-                  <h2 className="text-sm font-black uppercase tracking-wider">
-                    PIPELINE
+                <div className="flex items-center gap-2 min-w-0">
+                  <Plus className="h-4 w-4 shrink-0" />
+                  <h2 className="text-sm font-black uppercase tracking-wider truncate">
+                    {rightSidebarTitle}
                   </h2>
                 </div>
                 <Link
-                  href={`/marca/${brand.slug}`}
-                  className="text-xs underline opacity-85 hover:opacity-100 transition-opacity font-semibold"
+                  href={rightSidebarLink}
+                  className="text-xs underline opacity-85 hover:opacity-100 transition-opacity font-semibold shrink-0"
                 >
-                  Ver más
+                  {rightSidebarLinkText}
                 </Link>
               </div>
 
@@ -1182,16 +1141,25 @@ export function BrandPageClient({
             </div>
           </aside>
         </div>
+        </div>
+      </div>
 
-        {/* ── Wide Promo Banner (Below 3 Columns) ── */}
-        <div className="mt-4 mb-6">
+      {/* Band 3 (Fixed): Brand Accent Band + Wide Bottom Promo Slider */}
+      <div style={{ backgroundColor: brandColor }} className="w-full py-4 sm:py-5">
+        <div className="mx-auto max-w-[1440px] px-2.5 lg:px-4">
           <BrandWidePromoBanner
             brand={brand}
             brandColor={brandColor}
             textColor={textCol}
             hasPromoBanner={hasPromoBanner}
+            wideSliders={wideBottomSlides}
           />
         </div>
+      </div>
+
+      {/* Band 4 (Fixed): Dark Catalog Band (Filter, Grid & Bottom Tabs) */}
+      <div style={{ backgroundColor: secondColor }} className="w-full pt-5 pb-24">
+        <div className="mx-auto max-w-[1440px] px-2.5 lg:px-4">
 
         {/* ── Bsale-style Filter & Sort Bar (CAMBIOS M.pdf Item 3) ── */}
         <div className="bg-white dark:bg-[#151515] rounded-xl border border-gray-200 dark:border-[#222] px-4 py-3 shadow-sm mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -1310,6 +1278,7 @@ export function BrandPageClient({
             ))}
           </div>
         )}
+        </div>
       </div>
     </main>
   );
