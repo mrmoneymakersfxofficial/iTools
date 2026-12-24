@@ -350,9 +350,9 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
 
         {/* ── Section: Product Overview ── */}
         <section data-section={product.name} data-sanity-doc="product">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 lg:items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 lg:items-stretch">
             {/* LEFT: Square Image Card + Clean Horizontal Thumbnail Strip */}
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col justify-between gap-2.5 h-full min-w-0">
               <div className="bg-white dark:bg-[#111111] rounded-xl border border-border dark:border-[#333] p-3 sm:p-4">
                 <div
                   {...getSanityAttr(productIdentifier, "product", "image")}
@@ -497,77 +497,68 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
             </div>
 
             {/* RIGHT: Product Info — Balanced Compact Structure */}
-            <div className="flex flex-col gap-2.5">
-              {/* Product Title */}
-              <h1
-                {...getSanityAttr(productIdentifier, "product", "name")}
-                className="text-xl sm:text-2xl font-extrabold uppercase text-[#1A1A1A] dark:text-white leading-snug"
-              >
-                {product.name}
-              </h1>
+            <div className="flex flex-col lg:justify-between gap-2.5 h-full min-w-0">
+              <div className="flex flex-col gap-2.5 min-w-0">
+                {/* Product Title */}
+                <h1
+                  {...getSanityAttr(productIdentifier, "product", "name")}
+                  className="text-xl sm:text-2xl font-extrabold uppercase text-[#1A1A1A] dark:text-white leading-snug"
+                >
+                  {product.name}
+                </h1>
 
-              {/* Rating & Reviews Count */}
-              <StarRating rating={product.rating || 5} count={product.reviewCount || 45} />
+                {/* Rating & Reviews Count */}
+                <StarRating rating={product.rating || 5} count={product.reviewCount || 45} />
 
-              {/* Price, Stock, SKU on Left + Dedicated Brand Logo Card on Right */}
-              {(() => {
-                const brand = resolveProductBrand(product);
+                {/* SKU & Stacked Price on Left + Dedicated Brand Logo Card on Right */}
+                {(() => {
+                  const brand = resolveProductBrand(product);
 
-                return (
-                  <div className="flex items-start justify-between gap-4 pt-1">
-                    <div className="flex-1 space-y-2">
-                      {/* Price row */}
-                      <div {...getSanityAttr(productIdentifier, "product", "price")} className="flex items-baseline gap-3 flex-wrap">
-                        <span className="text-3xl sm:text-4xl font-extrabold text-[#E60000] tracking-tight">
-                          {formatPrice(finalPrice)}
-                        </span>
-                        {originalStrikethrough && originalStrikethrough > finalPrice && (
-                          <>
-                            <span className="text-base sm:text-lg text-gray-400 font-bold line-through">
-                              {formatPrice(originalStrikethrough)}
-                            </span>
-                            <span className="text-xs font-semibold text-gray-400 -ml-1.5">
-                              antes
-                            </span>
-                            <span className="bg-[#E60000] text-white text-xs font-black px-2 py-0.5 rounded shadow-xs">
-                              -{discount}%
-                            </span>
-                          </>
-                        )}
-                      </div>
-
-                      {/* Stock status */}
-                      {!isOutOfStock ? (
-                        <div className="flex items-center gap-2">
-                          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#10B981] animate-pulse" />
-                          <span className="text-xs sm:text-sm font-semibold text-[#10B981] dark:text-emerald-400">
-                            Disponible
+                  return (
+                    <div className="flex items-center justify-between gap-4 py-0.5">
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        {/* SKU & Code (Siempre en mayúsculas, encima del precio como en la referencia) */}
+                        <div {...getSanityAttr(productIdentifier, "product", "sku")} className="flex items-center gap-2 flex-wrap uppercase">
+                          <span className="text-sm sm:text-base font-bold text-gray-500 dark:text-gray-400">
+                            SKU:
                           </span>
+                          <span className="text-sm sm:text-base font-mono font-extrabold text-gray-800 dark:text-gray-100 uppercase select-all">
+                            {product.sku}
+                          </span>
+                          {isOutOfStock && (
+                            <Badge variant="destructive" className="w-fit text-[10px]">
+                              Agotado
+                            </Badge>
+                          )}
                         </div>
-                      ) : (
-                        <Badge variant="destructive" className="w-fit">Agotado</Badge>
-                      )}
 
-                      {/* SKU & Code (Siempre en mayúsculas) */}
-                      <div {...getSanityAttr(productIdentifier, "product", "sku")} className="flex items-center gap-2 pt-1 uppercase">
-                        <span className="text-base font-bold text-gray-500 dark:text-gray-400">
-                          SKU:
-                        </span>
-                        <span className="text-base sm:text-lg font-mono font-bold text-gray-800 dark:text-gray-100 uppercase select-all">
-                          {product.sku}
-                        </span>
+                        {/* Stacked Price + "antes" debajo */}
+                        <div {...getSanityAttr(productIdentifier, "product", "price")} className="flex flex-col gap-0.5">
+                          <span className="text-3xl sm:text-4xl font-extrabold text-[#E60000] tracking-tight leading-none">
+                            {formatPrice(finalPrice)}
+                          </span>
+                          {originalStrikethrough && originalStrikethrough > finalPrice && (
+                            <div className="flex items-baseline gap-1.5 pt-0.5">
+                              <span className="text-sm sm:text-base text-gray-400 font-bold line-through">
+                                {formatPrice(originalStrikethrough)}
+                              </span>
+                              <span className="text-xs font-semibold text-gray-400">
+                                antes
+                              </span>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Brand Logo Box on Right (Image 6: HEX Background + Larger Mobile Logo) */}
-                    {brand.slug && (
-                      <Link
-                        {...getSanityAttr(productIdentifier, "product", "brandLogo")}
-                        href={`/marca/${brand.slug}`}
-                        title={`Ver todo el catálogo de ${brand.name}`}
-                        style={brand.bgColor ? { backgroundColor: brand.bgColor } : undefined}
-                        className="w-24 sm:w-28 h-24 sm:h-28 rounded-2xl border border-black/10 dark:border-white/10 p-2 flex items-center justify-center bg-white dark:bg-[#1A1A1A] shadow-xs hover:shadow-md hover:scale-[1.02] transition-all shrink-0 group overflow-hidden"
-                      >
+                      {/* Brand Logo Box on Right */}
+                      {brand.slug && (
+                        <Link
+                          {...getSanityAttr(productIdentifier, "product", "brandLogo")}
+                          href={`/marca/${brand.slug}`}
+                          title={`Ver todo el catálogo de ${brand.name}`}
+                          style={brand.bgColor ? { backgroundColor: brand.bgColor } : undefined}
+                          className="w-24 h-24 sm:w-[104px] sm:h-[104px] rounded-2xl border border-black/10 dark:border-white/10 p-2.5 flex items-center justify-center bg-white dark:bg-[#1A1A1A] shadow-xs hover:shadow-md hover:scale-[1.02] transition-all shrink-0 group overflow-hidden"
+                        >
                         {brand.logoUrl ? (
                           <img
                             src={brand.logoUrl}
@@ -773,6 +764,7 @@ export function ProductDetailClient({ product, relatedProducts, reviews }: { pro
                     </Link>
                   </div>
                 )}
+              </div>
               </div>
 
               {/* Actions: Single Row Layout matching Reference */}
